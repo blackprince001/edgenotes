@@ -1,0 +1,6 @@
+.build/
+.swiftpm/
+EdgeNotes.app/
+.DS_Store
+.vscode/
+*.dmg

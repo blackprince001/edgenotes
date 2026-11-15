@@ -1,0 +1,43 @@
+name: Release
+
+# Push a tag like v1.0.0 to build the app and publish EdgeNotes-1.0.0.dmg on a GitHub release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build, e.g. v1.0.0"
+        required: true
+
+permissions:
+  contents: write # create the release and upload the DMG
+
+jobs:
+  release:
+    runs-on: macos-15
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Build universal app
+        run: |
+          VERSION="${TAG#v}" UNIVERSAL=1 ./build.sh
+          lipo -archs EdgeNotes.app/Contents/MacOS/EdgeNotes
+
+      - name: Make DMG
+        run: VERSION="${TAG#v}" ./make-dmg.sh
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DMG="EdgeNotes-${TAG#v}.dmg"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$DMG" --clobber
+          else
+            gh release create "$TAG" "$DMG" --title "EdgeNotes ${TAG#v}" --generate-notes
+          fi
