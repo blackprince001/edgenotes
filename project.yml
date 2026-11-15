@@ -1,0 +1,43 @@
+# Describes EdgeNotes.xcodeproj. After editing, regenerate it with: xcodegen
+# The Xcode project is for Archive → Distribute App (signing and notarisation).
+# Day-to-day builds can keep using ./build.sh.
+name: EdgeNotes
+options:
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+targets:
+  EdgeNotes:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources
+      - path: Resources
+        buildPhase: resources
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleName: EdgeNotes
+        CFBundleDisplayName: EdgeNotes
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundlePackageType: APPL
+        CFBundleIconFile: AppIcon
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSApplicationCategoryType: public.app-category.productivity
+        LSUIElement: true
+    settings:
+      base:
+        PRODUCT_NAME: EdgeNotes
+        PRODUCT_BUNDLE_IDENTIFIER: work.pkab.edgenotes
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        DEVELOPMENT_TEAM: ADAX4SK9V7
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: NO
+        COMBINE_HIDPI_IMAGES: YES

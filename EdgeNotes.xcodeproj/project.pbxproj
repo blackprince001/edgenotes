@@ -1,0 +1,357 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0BFFFAA2AFF0FABA2691A0D7 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 376AAC1E6AA1E9616ECCA389 /* AppDelegate.swift */; };
+		18273090ACC8F9ABC9AD7DD1 /* HotKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 389B41769D918A818CBD9AA9 /* HotKeys.swift */; };
+		255B6FE175333CD5A2F001A6 /* NoteFile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75C5DEDAC2C5FC7B0F7AE4FE /* NoteFile.swift */; };
+		682DFCFD2306C477ADA6E799 /* Views.swift in Sources */ = {isa = PBXBuildFile; fileRef = 509103BAA22DDB54BFC788F4 /* Views.swift */; };
+		6B0301A6EA4B4F106F1EE261 /* Windows.swift in Sources */ = {isa = PBXBuildFile; fileRef = E73EE162D265621EEF451405 /* Windows.swift */; };
+		6CD9CA58152F653F76A7CA54 /* Excalifont-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = E7826B0346FD93B42D6CB50D /* Excalifont-OFL.txt */; };
+		7D38B8249EFA62909E9C5F1A /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 125A18D9CF43F54DECC61A89 /* main.swift */; };
+		8159EA9EA46E23C2F0F46BFA /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 412234DAB91BF47AB54CD448 /* Store.swift */; };
+		82F37FB3A425A40CA8E19793 /* Excalifont-Regular.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 6D2362EF77C899713964EF36 /* Excalifont-Regular.woff2 */; };
+		DC7AD46169A11B850A3C46A2 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D83F245054B6D2EDE01225A /* Model.swift */; };
+		E09303D0F86CE2E00250772A /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 146A7A231AED015B395489D0 /* AppIcon.icns */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		125A18D9CF43F54DECC61A89 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		146A7A231AED015B395489D0 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		376AAC1E6AA1E9616ECCA389 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		389B41769D918A818CBD9AA9 /* HotKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotKeys.swift; sourceTree = "<group>"; };
+		412234DAB91BF47AB54CD448 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		509103BAA22DDB54BFC788F4 /* Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
+		6D2362EF77C899713964EF36 /* Excalifont-Regular.woff2 */ = {isa = PBXFileReference; path = "Excalifont-Regular.woff2"; sourceTree = "<group>"; };
+		75C5DEDAC2C5FC7B0F7AE4FE /* NoteFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteFile.swift; sourceTree = "<group>"; };
+		7D83F245054B6D2EDE01225A /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
+		DF78764C54FD9F6A0376C54E /* EdgeNotes.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EdgeNotes.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E73EE162D265621EEF451405 /* Windows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Windows.swift; sourceTree = "<group>"; };
+		E7826B0346FD93B42D6CB50D /* Excalifont-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Excalifont-OFL.txt"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		4B7417917F49E5A031223158 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				146A7A231AED015B395489D0 /* AppIcon.icns */,
+				E7826B0346FD93B42D6CB50D /* Excalifont-OFL.txt */,
+				6D2362EF77C899713964EF36 /* Excalifont-Regular.woff2 */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		7CEAEFB6EC53810D4ED0D1BB /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				376AAC1E6AA1E9616ECCA389 /* AppDelegate.swift */,
+				389B41769D918A818CBD9AA9 /* HotKeys.swift */,
+				125A18D9CF43F54DECC61A89 /* main.swift */,
+				7D83F245054B6D2EDE01225A /* Model.swift */,
+				75C5DEDAC2C5FC7B0F7AE4FE /* NoteFile.swift */,
+				412234DAB91BF47AB54CD448 /* Store.swift */,
+				509103BAA22DDB54BFC788F4 /* Views.swift */,
+				E73EE162D265621EEF451405 /* Windows.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		809202A0D238080D2BFF4EB1 = {
+			isa = PBXGroup;
+			children = (
+				4B7417917F49E5A031223158 /* Resources */,
+				7CEAEFB6EC53810D4ED0D1BB /* Sources */,
+				8E1A0C367FFC15E0293A9F83 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8E1A0C367FFC15E0293A9F83 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DF78764C54FD9F6A0376C54E /* EdgeNotes.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		EBCD67A5FEFA751C95CBDBBD /* EdgeNotes */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C68A950814CB92E574B34A51 /* Build configuration list for PBXNativeTarget "EdgeNotes" */;
+			buildPhases = (
+				81B2B82B474E4E982CC55846 /* Sources */,
+				A175AE29889D9BD1ED465BA7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = EdgeNotes;
+			packageProductDependencies = (
+			);
+			productName = EdgeNotes;
+			productReference = DF78764C54FD9F6A0376C54E /* EdgeNotes.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5394B7570B9468C0A82FD053 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					EBCD67A5FEFA751C95CBDBBD = {
+						DevelopmentTeam = ADAX4SK9V7;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 1F5DDB5BD85E5CFAB171344B /* Build configuration list for PBXProject "EdgeNotes" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 809202A0D238080D2BFF4EB1;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8E1A0C367FFC15E0293A9F83 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EBCD67A5FEFA751C95CBDBBD /* EdgeNotes */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A175AE29889D9BD1ED465BA7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E09303D0F86CE2E00250772A /* AppIcon.icns in Resources */,
+				6CD9CA58152F653F76A7CA54 /* Excalifont-OFL.txt in Resources */,
+				82F37FB3A425A40CA8E19793 /* Excalifont-Regular.woff2 in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		81B2B82B474E4E982CC55846 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0BFFFAA2AFF0FABA2691A0D7 /* AppDelegate.swift in Sources */,
+				18273090ACC8F9ABC9AD7DD1 /* HotKeys.swift in Sources */,
+				DC7AD46169A11B850A3C46A2 /* Model.swift in Sources */,
+				255B6FE175333CD5A2F001A6 /* NoteFile.swift in Sources */,
+				8159EA9EA46E23C2F0F46BFA /* Store.swift in Sources */,
+				682DFCFD2306C477ADA6E799 /* Views.swift in Sources */,
+				6B0301A6EA4B4F106F1EE261 /* Windows.swift in Sources */,
+				7D38B8249EFA62909E9C5F1A /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2442DD88C20459BBB6EA3688 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		377FDA19280DE5B1AF58A5A7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		68C662CA7BA2C2D0929C26CE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ADAX4SK9V7;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = work.pkab.edgenotes;
+				PRODUCT_NAME = EdgeNotes;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		92BCF78C8873A0D63BE83F72 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ADAX4SK9V7;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = work.pkab.edgenotes;
+				PRODUCT_NAME = EdgeNotes;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1F5DDB5BD85E5CFAB171344B /* Build configuration list for PBXProject "EdgeNotes" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				377FDA19280DE5B1AF58A5A7 /* Debug */,
+				2442DD88C20459BBB6EA3688 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C68A950814CB92E574B34A51 /* Build configuration list for PBXNativeTarget "EdgeNotes" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				68C662CA7BA2C2D0929C26CE /* Debug */,
+				92BCF78C8873A0D63BE83F72 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5394B7570B9468C0A82FD053 /* Project object */;
+}

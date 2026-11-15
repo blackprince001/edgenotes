@@ -4,3 +4,6 @@ EdgeNotes.app/
 .DS_Store
 .vscode/
 *.dmg
+xcuserdata/
+*.xcuserstate
+build/

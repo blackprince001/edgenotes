@@ -19,7 +19,27 @@ open EdgeNotes.app
 
 Push a tag like `v1.0.0` and GitHub Actions builds the app for Apple silicon and Intel, packs it into `EdgeNotes-1.0.0.dmg`, and attaches it to a GitHub release. To make the DMG yourself, run `VERSION=1.0.0 ./build.sh && VERSION=1.0.0 ./make-dmg.sh`.
 
-The app is not signed with an Apple Developer ID, so the first time you open a downloaded copy macOS will refuse. Right-click the app and choose **Open**, or run `xattr -dr com.apple.quarantine /Applications/EdgeNotes.app`.
+### Signed builds from Xcode
+
+`EdgeNotes.xcodeproj` is generated from `project.yml` (run `xcodegen` after editing it) and uses the same `Sources/` and `Resources/`. To make a build that opens on any Mac with no warning:
+
+1. Open `EdgeNotes.xcodeproj`, select the EdgeNotes target, and check your team under **Signing & Capabilities**.
+2. Set the scheme's destination to **Any Mac** so the build covers Apple silicon and Intel.
+3. **Product → Archive**, then in the Organizer: **Distribute App → Direct Distribution**.
+4. When Apple has notarised it, export the app and run `./make-dmg.sh` on it, or attach the app to the release.
+
+This needs a paid Apple Developer Program membership. `scripts/release-signed.sh` does the same from the terminal.
+
+### Unsigned builds
+
+The app is not signed with an Apple Developer ID, so on another Mac macOS says it "could not verify" EdgeNotes and offers to move it to the Bin. Choose **Done**, not **Move to Bin**. Then either:
+
+- open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the EdgeNotes message, or
+- run this once in Terminal after copying the app to Applications:
+
+  ```sh
+  xattr -dr com.apple.quarantine /Applications/EdgeNotes.app
+  ```
 
 ## Use
 
@@ -75,6 +95,8 @@ Only one copy of EdgeNotes runs at a time, so two copies can't overwrite each ot
 | `Sources/Windows.swift` | The deck's hover tracking and the spring that moves the note window |
 | `Sources/AppDelegate.swift` | Windows, opening and closing notes, menus |
 | `Sources/HotKeys.swift` | The global shortcuts |
+| `project.yml`, `Config/Info.plist` | The Xcode project definition, for signed releases |
+| `scripts/release-signed.sh` | Signed, notarised DMG from the terminal |
 | `scripts/make-icon.swift` | Draws the app icon. Rebuild `Resources/AppIcon.icns` with the steps at the top of the file |
 
 There are no dependencies.
