@@ -41,3 +41,14 @@ targets:
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: NO
         COMBINE_HIDPI_IMAGES: YES
+
+# A shared scheme, committed to the repo. Xcode Cloud can only build schemes that are shared.
+schemes:
+  EdgeNotes:
+    build:
+      targets:
+        EdgeNotes: all
+    run:
+      config: Debug
+    archive:
+      config: Release
