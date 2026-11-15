@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         HotKeys.install()
         HotKeys.register(key: kVK_ANSI_N, modifiers: cmdKey | optionKey) { [weak self] in self?.newNote() }
         HotKeys.register(key: kVK_ANSI_O, modifiers: cmdKey | optionKey) { [weak self] in self?.reopenLast() }
+        HotKeys.register(key: kVK_ANSI_H, modifiers: cmdKey | optionKey | controlKey) { [weak self] in self?.toggleHidden() }
 
         store.$notes
             .receive(on: DispatchQueue.main)
@@ -69,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         deck.hasShadow = false
         deck.level = .statusBar
         deck.hidesOnDeactivate = false
-        deck.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        applySpaceBehaviour()
 
         let host = DeckHost(rootView: DeckView(
             store: store,
@@ -131,6 +132,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var keepOpen: Bool {
         get { UserDefaults.standard.object(forKey: "keepOpen") as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: "keepOpen") }
+    }
+
+    /// Leaves full-screen apps alone unless turned off from the menu.
+    private var hideInFullScreen: Bool {
+        get { UserDefaults.standard.object(forKey: "hideInFullScreen") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "hideInFullScreen") }
+    }
+
+    /// Without .fullScreenAuxiliary, macOS keeps a window out of full-screen spaces by itself.
+    private var spaceBehaviour: NSWindow.CollectionBehavior {
+        hideInFullScreen ? [.canJoinAllSpaces, .stationary] : [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+    }
+
+    private func applySpaceBehaviour() {
+        deck.collectionBehavior = spaceBehaviour
+        notePanel?.collectionBehavior = spaceBehaviour
+    }
+
+    @objc private func toggleHideInFullScreen() {
+        hideInFullScreen.toggle()
+        applySpaceBehaviour()
+    }
+
+    /// Tucks the deck away completely; the menu bar icon and ⌃⌥⌘H bring it back.
+    private var deckHidden = false
+
+    @objc private func toggleHidden() {
+        deckHidden.toggle()
+        if deckHidden {
+            closeNote()
+            deck.orderOut(nil)
+        } else {
+            deck.orderFrontRegardless()
+        }
+        statusItem.button?.appearsDisabled = deckHidden
     }
 
     @objc private func toggleKeepOpen() {
@@ -253,6 +289,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func openNote(_ id: UUID) {
+        if deckHidden { toggleHidden() } // opening a note brings the deck back
         // Clicking the open note's card puts it back in the deck.
         if store.openID == id, notePanel?.isVisible == true { return closeNote() }
         if store.note(id)?.archived == true { store.update(id) { $0.archived = false } }
@@ -313,7 +350,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             panel.hidesOnDeactivate = false
             panel.isReleasedWhenClosed = false
             panel.minSize = NSSize(width: 300, height: 150)
-            panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+            panel.collectionBehavior = spaceBehaviour
             notePanel = panel
         }
         guard let panel = notePanel else { return }
@@ -420,6 +457,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         folderItem.submenu = folderMenu
         menu.addItem(folderItem)
+        let hide = menu.addItem(withTitle: "Hide Deck  ⌃⌥⌘H", action: #selector(toggleHidden), keyEquivalent: "")
+        hide.target = self
+        hide.state = deckHidden ? .on : .off
+        let fullScreen = menu.addItem(withTitle: "Hide in Full Screen", action: #selector(toggleHideInFullScreen),
+                                      keyEquivalent: "")
+        fullScreen.target = self
+        fullScreen.state = hideInFullScreen ? .on : .off
         let keep = menu.addItem(withTitle: "Keep Deck Open", action: #selector(toggleKeepOpen), keyEquivalent: "")
         keep.target = self
         keep.state = keepOpen ? .on : .off
