@@ -17,7 +17,9 @@ open EdgeNotes.app
 
 ## Releases
 
-Push a tag like `v1.0.0` and GitHub Actions builds the app for Apple silicon and Intel, packs it into `EdgeNotes-1.0.0.dmg`, and attaches it to a GitHub release. To make the DMG yourself, run `VERSION=1.0.0 ./build.sh && VERSION=1.0.0 ./make-dmg.sh`.
+Xcode Cloud builds signed releases. After its Developer ID archive, `ci_scripts/ci_post_xcodebuild.sh` packs the app into `EdgeNotes-<version>.dmg` and attaches it to the GitHub release for that version, creating the release if needed. The workflow needs a `GITHUB_TOKEN` secret: a fine-grained GitHub token with **Contents: read and write** on this repo.
+
+An unsigned DMG can still be built by hand from the Actions tab (the Release workflow), or locally with `VERSION=1.0.0 ./build.sh && VERSION=1.0.0 ./make-dmg.sh`.
 
 ### Signed builds from Xcode
 

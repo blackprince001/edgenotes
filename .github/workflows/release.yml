@@ -1,9 +1,8 @@
 name: Release
 
-# Push a tag like v1.0.0 to build the app and publish EdgeNotes-1.0.0.dmg on a GitHub release.
+# Unsigned fallback. Signed releases come from Xcode Cloud (ci_scripts/ci_post_xcodebuild.sh).
+# Run this by hand from the Actions tab to attach an unsigned DMG to a tag's release.
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
@@ -35,7 +34,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          DMG="EdgeNotes-${TAG#v}.dmg"
+          DMG="EdgeNotes-${TAG#v}-unsigned.dmg"
+          mv "EdgeNotes-${TAG#v}.dmg" "$DMG"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$DMG" --clobber
           else
