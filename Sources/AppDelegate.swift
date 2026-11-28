@@ -76,6 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             store: store,
             open: { [weak self] id in self?.openNote(id) },
             add: { [weak self] in self?.newNote() },
+            addChecklist: { [weak self] in self?.newChecklist() },
             drag: { [weak self] event in self?.dragDeck(event) }
         ))
         host.sizingOptions = []
@@ -278,6 +279,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         openNote(store.add().id)
     }
 
+    @objc func newChecklist() {
+        openNote(store.add(checklist: true).id)
+    }
+
     @objc func reopenLast() {
         if let id = lastID, store.note(id) != nil {
             openNote(id)
@@ -426,6 +431,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         menu.addItem(withTitle: "New Note  ⌥⌘N", action: #selector(newNote), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "New Checklist", action: #selector(newChecklist), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Reopen Last Note  ⌥⌘O", action: #selector(reopenLast), keyEquivalent: "").target = self
         menu.addItem(.separator())
         for note in store.active { menu.addItem(item(for: note)) }
@@ -491,7 +497,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func item(for note: Note) -> NSMenuItem {
-        let item = NSMenuItem(title: note.label, action: #selector(menuOpen(_:)), keyEquivalent: "")
+        let title = note.progress.map { "\(note.label)  \($0)" } ?? note.label
+        let item = NSMenuItem(title: title, action: #selector(menuOpen(_:)), keyEquivalent: "")
+        if note.isChecklist { item.image = NSImage(systemSymbolName: "checklist", accessibilityDescription: "Checklist") }
         item.target = self
         item.representedObject = note.id
         return item
@@ -511,6 +519,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let file = NSMenu(title: "File")
         file.addItem(withTitle: "New Note", action: #selector(newNote), keyEquivalent: "n").target = self
+        file.addItem(withTitle: "New Checklist", action: #selector(newChecklist), keyEquivalent: "N").target = self
         file.addItem(withTitle: "Close", action: #selector(closeNote), keyEquivalent: "w").target = self
         main.addItem(withTitle: "File", action: nil, keyEquivalent: "").submenu = file
 

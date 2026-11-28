@@ -10,17 +10,75 @@ struct Note: Codable, Identifiable, Equatable {
     var updated = Date()
     /// Text size. Optional so notes saved before sizes existed still load.
     var fontSize: Double?
+    /// Set when the note is a checklist; `body` is then unused. Optional so older notes still load.
+    var items: [ChecklistItem]?
+
+    var isChecklist: Bool { items != nil }
 
     var isEmpty: Bool {
-        title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let blankTitle = title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if let items { return blankTitle && items.allSatisfy(\.isBlank) }
+        return blankTitle && body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     var label: String {
         let t = title.trimmingCharacters(in: .whitespaces)
         if !t.isEmpty { return t }
+        if let items { return items.first { !$0.isBlank }?.text ?? "New checklist" }
         let first = body.split(separator: "\n").first.map(String.init) ?? ""
         return first.isEmpty ? "New note" : first
+    }
+
+    /// "2/5" for a checklist with two of five items ticked; nil for a plain note.
+    var progress: String? {
+        guard let items = items?.filter({ !$0.isBlank }), !items.isEmpty else { return nil }
+        return "\(items.filter(\.done).count)/\(items.count)"
+    }
+
+    /// Turns the text into a checklist, one item per line. Markdown list markers are understood.
+    mutating func makeChecklist() {
+        guard items == nil else { return }
+        let parsed = ChecklistItem.parse(body)
+        items = parsed.isEmpty ? [ChecklistItem()] : parsed
+        body = ""
+    }
+
+    /// Turns the checklist back into text, keeping ticks as Markdown task lines.
+    mutating func makeText() {
+        guard let items else { return }
+        body = ChecklistItem.markdown(items.filter { !$0.isBlank })
+        self.items = nil
+    }
+}
+
+struct ChecklistItem: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var text = ""
+    var done = false
+
+    var isBlank: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    /// Reads `- [ ] item` / `- [x] item` lines. Other non-empty lines become unticked items.
+    static func parse(_ markdown: String) -> [ChecklistItem] {
+        markdown.split(separator: "\n").compactMap { raw in
+            var line = raw.trimmingCharacters(in: .whitespaces)
+            guard !line.isEmpty else { return nil }
+            var done = false
+            for marker in ["- ", "* ", "+ "] where line.hasPrefix(marker) {
+                line.removeFirst(marker.count)
+                break
+            }
+            if line.hasPrefix("[ ]") || line.lowercased().hasPrefix("[x]") {
+                done = line.lowercased().hasPrefix("[x]")
+                line = line.dropFirst(3).trimmingCharacters(in: .whitespaces)
+            }
+            return ChecklistItem(text: line, done: done)
+        }
+    }
+
+    static func markdown(_ items: [ChecklistItem]) -> String {
+        items.map { "- [\($0.done ? "x" : " ")] \($0.text.replacingOccurrences(of: "\n", with: " "))" }
+            .joined(separator: "\n")
     }
 }
 

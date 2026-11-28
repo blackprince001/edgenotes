@@ -115,6 +115,7 @@ private struct DeckCard: View {
 /// The round button under the deck. Click it for a new note; drag it to move the deck.
 private struct DeckButton: View {
     var add: () -> Void
+    var addChecklist: () -> Void
     var drag: (DeckDrag) -> Void
     @State private var moved = false
 
@@ -126,7 +127,11 @@ private struct DeckButton: View {
             .background(Color(white: 0.93).opacity(0.9), in: Circle())
             .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
             .contentShape(Circle())
-            .help("Click for a new note (⌥⌘N). Drag to move the deck to either side of the screen.")
+            .help("Click for a new note (⌥⌘N), right-click for a checklist. Drag to move the deck to either side of the screen.")
+            .contextMenu {
+                Button("New Note", action: add)
+                Button("New Checklist", action: addChecklist)
+            }
             // Screen coordinates, so the gesture keeps tracking while its own window moves.
             .gesture(DragGesture(minimumDistance: 0)
                 .onChanged { value in
@@ -151,6 +156,7 @@ struct DeckView: View {
     @ObservedObject var store: Store
     var open: (UUID) -> Void
     var add: () -> Void
+    var addChecklist: () -> Void
     var drag: (DeckDrag) -> Void
 
     var body: some View {
@@ -173,7 +179,7 @@ struct DeckView: View {
                     .transition(.move(edge: edge == .right ? .trailing : .leading).combined(with: .opacity))
             }
 
-            DeckButton(add: add, drag: drag)
+            DeckButton(add: add, addChecklist: addChecklist, drag: drag)
             .padding(.horizontal, 8)
             .offset(x: shown ? 0 : 80 * edge.outward,
                     y: deckTopPad + (notes.isEmpty ? 0 : CGFloat(notes.count - 1) * step + cardHeight + 14))
@@ -216,6 +222,7 @@ struct NoteView: View {
     var remove: () -> Void
 
     @FocusState private var bodyFocused: Bool
+    @FocusState private var focusedItem: UUID?
     @State private var arrived = false
     @State private var toolbarShown = true
     @State private var hideTask: DispatchWorkItem?
@@ -276,17 +283,23 @@ struct NoteView: View {
                         .font(.custom("Excalifont", size: 24))
                         .padding(.horizontal, 16)
                         .padding(.top, 28) // leaves the top strip free for dragging
-                        .onSubmit { bodyFocused = true }
+                        .onSubmit { focusBody(note) }
 
-                    TextEditor(text: binding(\.body))
-                        .font(noteFont(size: note.fontSize))
-                        .lineSpacing(3)
-                        .scrollContentBackground(.hidden)
-                        .focused($bodyFocused)
-                        .padding(.horizontal, 11)
-                        .padding(.top, 8)
-                        // With the buttons tucked away, the writing runs to the bottom.
-                        .padding(.bottom, toolbarShown ? toolbarHeight : 8)
+                    Group {
+                        if note.isChecklist {
+                            ChecklistEditor(store: store, id: id, focused: $focusedItem)
+                        } else {
+                            TextEditor(text: binding(\.body))
+                                .font(noteFont(size: note.fontSize))
+                                .lineSpacing(3)
+                                .scrollContentBackground(.hidden)
+                                .focused($bodyFocused)
+                                .padding(.horizontal, 11)
+                        }
+                    }
+                    .padding(.top, 8)
+                    // With the buttons tucked away, the writing runs to the bottom.
+                    .padding(.bottom, toolbarShown ? toolbarHeight : 8)
                 }
                 .overlay(alignment: .bottom) { toolbar(note) }
                 // The end nearest the screen edge sits under the deck.
@@ -312,8 +325,23 @@ struct NoteView: View {
         .background(noteColor(note.color))
         .ignoresSafeArea()
         .environment(\.colorScheme, .light)
-        .onAppear { bodyFocused = true; arrived = true; scheduleHide() }
+        .onAppear { focusBody(note); arrived = true; scheduleHide() }
         .onChange(of: choosingColor) { _, open in if !open { scheduleHide() } }
+    }
+
+    /// Puts the cursor in the writing: the text, or the first empty checklist item (the last item if none is empty).
+    private func focusBody(_ note: Note) {
+        if let items = note.items {
+            focusedItem = (items.first(where: \.isBlank) ?? items.last)?.id
+        } else {
+            bodyFocused = true
+        }
+    }
+
+    /// Switches between text and checklist, then puts the cursor back in the writing.
+    private func convert(toChecklist: Bool) {
+        store.update(id) { toChecklist ? $0.makeChecklist() : $0.makeText() }
+        DispatchQueue.main.async { if let note = store.note(id) { focusBody(note) } }
     }
 
     private func toolbar(_ note: Note) -> some View {
@@ -324,6 +352,13 @@ struct NoteView: View {
             SizeMenu(size: note.fontSize) { size in
                 store.update(id) { $0.fontSize = size }
                 UserDefaults.standard.set(size, forKey: "defaultFontSize")
+            }
+            ChecklistMenu(isChecklist: note.isChecklist, convert: convert(toChecklist:)) { change in
+                store.update(id) { note in
+                    guard var items = note.items else { return }
+                    change(&items)
+                    note.items = items.isEmpty ? [ChecklistItem()] : items
+                }
             }
             Spacer()
             Button(action: archive) { Image(systemName: "archivebox") }
@@ -341,6 +376,163 @@ struct NoteView: View {
         .opacity(toolbarShown ? 1 : 0)
         .offset(y: toolbarShown ? 0 : 10)
         .allowsHitTesting(toolbarShown)
+    }
+}
+
+/// A checklist's items, each with a tick box. Return adds an item, Delete on an empty one removes it,
+/// and the arrow keys move between items.
+private struct ChecklistEditor: View {
+    @ObservedObject var store: Store
+    let id: UUID
+    var focused: FocusState<UUID?>.Binding
+    @State private var hoveredItem: UUID?
+
+    private var items: [ChecklistItem] { store.note(id)?.items ?? [] }
+
+    private func change(_ edit: (inout [ChecklistItem]) -> Void) {
+        store.update(id) { note in
+            guard var items = note.items else { return }
+            edit(&items)
+            note.items = items
+        }
+    }
+
+    private func text(_ itemID: UUID) -> Binding<String> {
+        Binding(
+            get: { items.first { $0.id == itemID }?.text ?? "" },
+            set: { value in
+                change { items in
+                    guard let i = items.firstIndex(where: { $0.id == itemID }) else { return }
+                    // Pasted line breaks would split the item in the file, so they become spaces.
+                    items[i].text = value.replacingOccurrences(of: "\n", with: " ")
+                }
+            }
+        )
+    }
+
+    private func toggle(_ itemID: UUID) {
+        change { items in
+            if let i = items.firstIndex(where: { $0.id == itemID }) { items[i].done.toggle() }
+        }
+    }
+
+    /// Adds an empty item below this one, unless this one is still empty.
+    private func insert(after itemID: UUID) {
+        guard let i = items.firstIndex(where: { $0.id == itemID }), !items[i].isBlank else { return }
+        let item = ChecklistItem()
+        change { $0.insert(item, at: i + 1) }
+        focus(item.id)
+    }
+
+    /// Focuses on the next pass, once a freshly added row exists.
+    private func focus(_ itemID: UUID?) {
+        DispatchQueue.main.async { focused.wrappedValue = itemID }
+    }
+
+    private func append() {
+        if let blank = items.last, blank.isBlank { focused.wrappedValue = blank.id; return }
+        let item = ChecklistItem()
+        change { $0.append(item) }
+        focus(item.id)
+    }
+
+    /// Removes the item and moves the cursor to the one above it (or below, for the first).
+    private func remove(_ itemID: UUID) {
+        guard let i = items.firstIndex(where: { $0.id == itemID }) else { return }
+        let neighbour = i > 0 ? items[i - 1].id : (items.count > 1 ? items[1].id : nil)
+        change { $0.remove(at: i) }
+        if focused.wrappedValue == itemID { focus(neighbour) }
+    }
+
+    private func move(from itemID: UUID, by offset: Int) -> KeyPress.Result {
+        guard let i = items.firstIndex(where: { $0.id == itemID }), items.indices.contains(i + offset)
+        else { return .ignored }
+        focused.wrappedValue = items[i + offset].id
+        return .handled
+    }
+
+    var body: some View {
+        let size = store.note(id)?.fontSize ?? defaultFontSize
+        ScrollView {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(items) { item in row(item, size: size) }
+
+                Button(action: append) {
+                    Label("Add item", systemImage: "plus")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.black.opacity(0.45))
+                }
+                .buttonStyle(.plain)
+                .padding(.leading, 2)
+                .padding(.top, 2)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
+        }
+        .scrollIndicators(.never)
+    }
+
+    private func row(_ item: ChecklistItem, size: Double) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Button { toggle(item.id) } label: {
+                Image(systemName: item.done ? "checkmark.square.fill" : "square")
+                    .font(.system(size: size * 0.8))
+                    .foregroundStyle(.black.opacity(item.done ? 0.45 : 0.6))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(item.done ? "Untick \(item.text)" : "Tick \(item.text)")
+
+            TextField("Item", text: text(item.id), axis: .vertical)
+                .textFieldStyle(.plain)
+                .font(noteFont(size: size))
+                .strikethrough(item.done, color: .black.opacity(0.4))
+                .opacity(item.done ? 0.45 : 1)
+                .focused(focused, equals: item.id)
+                .onSubmit { insert(after: item.id) }
+                .onKeyPress(.delete) {
+                    guard item.isBlank, items.count > 1 else { return .ignored }
+                    remove(item.id)
+                    return .handled
+                }
+                .onKeyPress(.upArrow) { move(from: item.id, by: -1) }
+                .onKeyPress(.downArrow) { move(from: item.id, by: 1) }
+
+            Button { remove(item.id) } label: {
+                Image(systemName: "xmark").font(.system(size: 10, weight: .bold))
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.black.opacity(0.4))
+            .opacity(hoveredItem == item.id ? 1 : 0)
+            .help("Remove item")
+            .accessibilityLabel("Remove \(item.text)")
+        }
+        .onHover { hoveredItem = $0 ? item.id : (hoveredItem == item.id ? nil : hoveredItem) }
+    }
+}
+
+/// Turns a note into a checklist and back, and tidies a checklist's ticks.
+private struct ChecklistMenu: View {
+    let isChecklist: Bool
+    var convert: (Bool) -> Void
+    var editItems: ((inout [ChecklistItem]) -> Void) -> Void
+
+    var body: some View {
+        Menu {
+            if isChecklist {
+                Button("Uncheck All") { editItems { items in for i in items.indices { items[i].done = false } } }
+                Button("Remove Checked Items") { editItems { $0.removeAll(where: \.done) } }
+                Divider()
+                Button("Make Plain Text") { convert(false) }
+            } else {
+                Button("Make Checklist") { convert(true) }
+            }
+        } label: {
+            Image(systemName: "checklist")
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help(isChecklist ? "Checklist" : "Make this note a checklist")
     }
 }
 

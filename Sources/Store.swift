@@ -62,9 +62,10 @@ final class Store: ObservableObject {
 
     // MARK: Changes
 
-    func add() -> Note {
+    func add(checklist: Bool = false) -> Note {
         let note = Note(color: notes.count % palette.count,
-                        fontSize: UserDefaults.standard.object(forKey: "defaultFontSize") as? Double)
+                        fontSize: UserDefaults.standard.object(forKey: "defaultFontSize") as? Double,
+                        items: checklist ? [ChecklistItem()] : nil)
         notes.append(note)
         return note // written once it has some text
     }

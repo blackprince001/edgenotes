@@ -49,6 +49,8 @@ The app is not signed with an Apple Developer ID, so on another Mac macOS says i
 - Click `+` under the deck, or press ⌥⌘N anywhere, for a new note.
 - Drag `+` to move the deck. Drop it on the left or right half of the screen and it snaps to that edge, at the height you let go. The menu bar icon can also switch sides.
 - ⌥⌘O reopens the last note.
+- For a checklist, right-click `+` and choose **New Checklist**, or use **New Checklist** in the menu bar icon. Click a box to tick an item. Return adds the next item, Delete on an empty item removes it, and ↑/↓ move between items.
+- The checklist button at the bottom of a note turns a note into a checklist (one item per line) and back. On a checklist it can also uncheck everything or remove the ticked items.
 - The swatch at the bottom of a note opens a palette of 12 colours.
 - The size button at the bottom of a note makes its text bigger or smaller. Your last choice becomes the default for new notes.
 - The archive button takes a note off the deck. Archived notes are under **Archived** in the menu bar icon, and opening one puts it back.
@@ -80,6 +82,21 @@ updated: 2026-11-15T13:56:39.000Z
 ---
 apples
 4x banana
+```
+
+A checklist adds `type: checklist` to the header and keeps its items as Markdown task lines, so they show as tick boxes in most Markdown apps:
+
+```
+---
+id: 0B1A6C2E-3D4F-4A5B-9C8D-7E6F5A4B3C2D
+title: Packing
+color: 2
+archived: false
+updated: 2026-11-28T10:12:00.000Z
+type: checklist
+---
+- [x] passport
+- [ ] charger
 ```
 
 **Notes Folder** in the menu bar icon shows the folder in Finder or switches to another one (Dropbox, a Syncthing folder, an Obsidian vault). Your current notes are copied into the new folder. If iCloud Drive is off, notes stay on this Mac in `~/Library/Application Support/EdgeNotes/Notes/`.

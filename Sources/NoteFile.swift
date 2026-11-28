@@ -13,6 +13,9 @@ import Foundation
 ///     apples
 ///     4x banana
 ///
+/// A checklist adds `type: checklist` to the header and writes its items as
+/// Markdown task lines (`- [ ] apples`, `- [x] bananas`).
+///
 /// Plain text on purpose: any device or editor can open it, and a sync service
 /// only ever has to move the one file that changed.
 enum NoteFile {
@@ -35,7 +38,12 @@ enum NoteFile {
             "updated: \(dates.string(from: note.updated))",
         ]
         if let size = note.fontSize { header.append("size: \(size)") }
-        return "---\n" + header.joined(separator: "\n") + "\n---\n" + note.body
+        var body = note.body
+        if let items = note.items {
+            header.append("type: checklist")
+            body = ChecklistItem.markdown(items.filter { !$0.isBlank })
+        }
+        return "---\n" + header.joined(separator: "\n") + "\n---\n" + body
     }
 
     /// Returns nil for anything that isn't one of our notes, so stray files are left alone.
@@ -49,14 +57,17 @@ enum NoteFile {
             fields[key] = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
         }
         guard let id = fields["id"].flatMap(UUID.init(uuidString:)) else { return nil }
+        let body = String(text[end.upperBound...])
+        let isChecklist = fields["type"] == "checklist"
         return Note(
             id: id,
             title: fields["title"] ?? "",
-            body: String(text[end.upperBound...]),
+            body: isChecklist ? "" : body,
             color: fields["color"].flatMap(Int.init) ?? 0,
             archived: fields["archived"] == "true",
             updated: fields["updated"].flatMap(dates.date(from:)) ?? .distantPast,
-            fontSize: fields["size"].flatMap(Double.init)
+            fontSize: fields["size"].flatMap(Double.init),
+            items: isChecklist ? ChecklistItem.parse(body) : nil
         )
     }
 }
