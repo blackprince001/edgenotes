@@ -9,12 +9,11 @@ cd "$(dirname "$0")"
 VERSION="${VERSION:-0.1.0}"
 
 if [ -n "$UNIVERSAL" ]; then
-    swift build -c release --arch arm64 --arch x86_64
-    BINARY=.build/apple/Products/Release/EdgeNotes
-else
-    swift build -c release
-    BINARY=.build/release/EdgeNotes
+    ARCHS="--arch arm64 --arch x86_64"
 fi
+# Ask SwiftPM where it put the binary; the folder differs between Swift versions.
+swift build -c release $ARCHS
+BINARY="$(swift build -c release $ARCHS --show-bin-path)/EdgeNotes"
 
 APP=EdgeNotes.app
 rm -rf "$APP"
