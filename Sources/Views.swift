@@ -252,6 +252,7 @@ struct NoteView: View {
     private func pointer(at location: CGPoint?, height: CGFloat) {
         guard let location, location.y > height - toolbarHeight - 8 else {
             showTask?.cancel()
+            showTask = nil
             if toolbarShown { scheduleHide() }
             return
         }
@@ -439,7 +440,13 @@ private struct ChecklistEditor: View {
     /// Removes the item and moves the cursor to the one above it (or below, for the first).
     private func remove(_ itemID: UUID) {
         guard let i = items.firstIndex(where: { $0.id == itemID }) else { return }
-        let neighbour = i > 0 ? items[i - 1].id : (items.count > 1 ? items[1].id : nil)
+        if items.count == 1 {
+            let replacement = ChecklistItem()
+            change { $0 = [replacement] }
+            if focused.wrappedValue == itemID { focus(replacement.id) }
+            return
+        }
+        let neighbour = i > 0 ? items[i - 1].id : items[1].id
         change { $0.remove(at: i) }
         if focused.wrappedValue == itemID { focus(neighbour) }
     }

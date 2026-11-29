@@ -100,16 +100,27 @@ final class Store: ObservableObject {
     /// Writes only the notes that changed. Empty notes are never written.
     func save() {
         pending?.cancel()
-        for id in dirty {
-            guard let note = note(id), !note.isEmpty else { continue }
+        for id in Array(dirty) {
+            guard let note = note(id) else {
+                dirty.remove(id)
+                continue
+            }
+            if note.isEmpty {
+                if onDisk.contains(id) {
+                    try? FileManager.default.removeItem(at: url(for: id))
+                    onDisk.remove(id)
+                }
+                dirty.remove(id)
+                continue
+            }
             do {
                 try NoteFile.encode(note).write(to: url(for: id), atomically: true, encoding: .utf8)
                 onDisk.insert(id)
+                dirty.remove(id)
             } catch {
                 NSLog("EdgeNotes: could not save \(id): \(error)")
             }
         }
-        dirty.removeAll()
     }
 
     // MARK: Reading
@@ -178,9 +189,9 @@ final class Store: ObservableObject {
         UserDefaults.standard.set(newFolder.path, forKey: "notesFolder")
         try? FileManager.default.createDirectory(at: newFolder, withIntermediateDirectories: true)
         onDisk.removeAll()
-        dirty = Set(notes.map(\.id))
-        save()
         reload()
+        dirty.formUnion(notes.map(\.id))
+        save()
         watch()
     }
 
