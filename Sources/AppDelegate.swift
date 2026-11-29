@@ -28,7 +28,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .sink { [weak self] _ in self?.layoutDeck() }
             .store(in: &subs)
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
-                                               object: nil, queue: .main) { [weak self] _ in self?.layoutDeck() }
+                                               object: nil, queue: .main) { [weak self] _ in
+            self?.layoutDeck(repositionOpenNote: true)
+        }
 
         // First run: open a note so there is something to see.
         if store.active.isEmpty { newNote() }
@@ -92,6 +94,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let spring = WindowSpring()
     private let deckSpring = WindowSpring()
     private var dragOffset: CGSize?
+    private var shrinkDeckTask: DispatchWorkItem?
+    private var retracting = false
+    private var confirmingDelete = false
 
     private var area: NSRect { NSScreen.screens.first?.visibleFrame ?? .zero }
 
@@ -195,8 +200,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if store.hoveredID != hit { store.hoveredID = hit }
     }
 
-    /// Fanned out while kept open, under the pointer, or while a note is out of the deck.
-    private var wantsExpanded: Bool { keepOpen || hovering || store.hiddenCardID != nil }
+    /// Fanned out while kept open, under the pointer, while dragging, or while a note is out of the deck.
+    private var wantsExpanded: Bool { keepOpen || hovering || store.hiddenCardID != nil || store.dragging }
 
     private func refreshDeck() {
         let expanded = wantsExpanded
@@ -222,18 +227,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// Grows at once; shrinks only after the cards have finished moving.
-    private func layoutDeck() {
+    private func layoutDeck(repositionOpenNote: Bool = false) {
         guard dragOffset == nil, !deckSpring.isRunning else { return }
+        shrinkDeckTask?.cancel()
+        shrinkDeckTask = nil
         let want = deckFrame(expanded: wantsExpanded)
         let current = deck.frame
         if current.width > 0, want.width < current.width || want.height < current.height {
             deck.setFrame(want.union(current), display: true)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+            let task = DispatchWorkItem { [weak self] in
                 guard let self, self.dragOffset == nil, !self.deckSpring.isRunning else { return }
+                self.shrinkDeckTask = nil
                 self.deck.setFrame(self.deckFrame(expanded: self.wantsExpanded), display: true)
             }
+            shrinkDeckTask = task
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: task)
         } else {
             deck.setFrame(want, display: true)
+        }
+        if repositionOpenNote, let openID = store.openID, let panel = notePanel, panel.isVisible,
+           !retracting, !spring.isRunning {
+            panel.setFrame(openFrame(for: openID), display: true)
         }
     }
 
@@ -284,7 +298,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc func reopenLast() {
-        if let id = lastID, store.note(id) != nil {
+        if let id = lastID, let note = store.note(id), !note.archived {
             openNote(id)
         } else if let note = store.active.max(by: { $0.updated < $1.updated }) {
             openNote(note.id)
@@ -309,6 +323,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Swaps the open note in place and glides the window level with the new card.
     /// No trip back into the deck, so switching feels instant.
     private func switchNote(to id: UUID, in panel: NSWindow) {
+        retracting = false
         rememberSize(of: panel)
         if let old = store.openID { dropIfEmpty(old) }
         store.save()
@@ -337,6 +352,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func present(_ id: UUID) {
         guard store.note(id) != nil else { return refreshDeck() }
+        let wasRetractingSameCard = retracting && store.hiddenCardID == id
+        retracting = false
         store.openID = id
         store.hiddenCardID = id
         refreshDeck()
@@ -362,8 +379,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.contentView = noteContent(for: id)
 
         // The note starts exactly over its card, which hides, so the card itself seems to slide out.
-        panel.setFrame(NSRect(origin: .zero, size: noteSize), display: false)
-        panel.setFrame(tuckedFrame(for: id, panel: panel), display: true)
+        if !wasRetractingSameCard {
+            panel.setFrame(NSRect(origin: .zero, size: noteSize), display: false)
+            panel.setFrame(tuckedFrame(for: id, panel: panel), display: true)
+        }
         NSApp.activate(ignoringOtherApps: true)
         panel.makeKeyAndOrderFront(nil)
         spring.run(panel, to: openFrame(for: id), response: 0.32, damping: 0.78)
@@ -371,6 +390,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Slides the note back onto its card, then hides the window and shows the card again.
     private func retract(_ panel: NSWindow, then: @escaping () -> Void) {
+        retracting = true
         rememberSize(of: panel)
         let home = tuckedFrame(for: store.hiddenCardID, panel: panel)
         if let id = store.openID { dropIfEmpty(id) }
@@ -378,6 +398,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         store.save()
         spring.run(panel, to: home, response: 0.22, damping: 1) { [weak self] in
             panel.orderOut(nil)
+            self?.retracting = false
             self?.store.hiddenCardID = nil
             then()
         }
@@ -388,11 +409,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func archiveNote() {
         guard let id = store.openID, let note = store.note(id) else { return }
         if !note.isEmpty { store.update(id) { $0.archived = true } }
+        if lastID == id { lastID = nil }
         closeNote()
     }
 
     @objc func closeNote() {
-        guard let panel = notePanel, panel.isVisible else { return }
+        guard let panel = notePanel, panel.isVisible, !retracting, !confirmingDelete else { return }
         retract(panel) { [weak self] in self?.refreshDeck() }
     }
 
@@ -403,13 +425,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func deleteNote(_ id: UUID) {
         guard let note = store.note(id) else { return }
         if !note.isEmpty {
+            confirmingDelete = true
             let alert = NSAlert()
             alert.messageText = "Delete “\(note.label)”?"
             alert.informativeText = "This can't be undone."
             alert.addButton(withTitle: "Delete")
             alert.addButton(withTitle: "Cancel")
-            guard alert.runModal() == .alertFirstButtonReturn else { return }
+            let response = alert.runModal()
+            confirmingDelete = false
+            guard response == .alertFirstButtonReturn else { return }
         }
+        retracting = false
         spring.cancel()
         notePanel?.orderOut(nil)
         store.openID = nil

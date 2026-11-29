@@ -48,10 +48,11 @@ enum NoteFile {
 
     /// Returns nil for anything that isn't one of our notes, so stray files are left alone.
     static func decode(_ text: String) -> Note? {
-        guard text.hasPrefix("---\n"), let end = text.range(of: "\n---\n", range: text.index(text.startIndex, offsetBy: 3)..<text.endIndex)
-        else { return nil }
+        guard text.hasPrefix("---\n") else { return nil }
+        let headerStart = text.index(text.startIndex, offsetBy: 4)
+        guard let end = text.range(of: "\n---\n", range: headerStart..<text.endIndex) else { return nil }
         var fields: [String: String] = [:]
-        for line in text[text.index(text.startIndex, offsetBy: 4)..<end.lowerBound].split(separator: "\n") {
+        for line in text[headerStart..<end.lowerBound].split(separator: "\n") {
             guard let colon = line.firstIndex(of: ":") else { continue }
             let key = line[..<colon].trimmingCharacters(in: .whitespaces)
             fields[key] = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
