@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdgeNotes, sticky notes on the edge of your Mac's screen</title>
+<meta name="description" content="A deck of sticky notes that sits on the edge of your Mac's screen. Click a card to write, click away to put it back. Free, and your notes are plain files.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161513">
+<link rel="canonical" href="https://blackprince001.github.io/edgenotes/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EdgeNotes, sticky notes on the edge of your Mac's screen">
+<meta property="og:description" content="Click a card to write, click away to put it back. Free, and your notes are plain files.">
+<meta property="og:url" content="https://blackprince001.github.io/edgenotes/">
+<meta property="og:image" content="https://blackprince001.github.io/edgenotes/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preload" href="Excalifont-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap header">
+  <a class="brand" href="./"><img src="icon.png" alt="" width="36" height="36"> EdgeNotes</a>
+  <nav aria-label="Main">
+    <a href="#use">How to use it</a>
+    <a href="https://github.com/blackprince001/edgenotes">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="wrap hero">
+    <h1>Sticky notes that wait on the edge of your screen</h1>
+    <p class="lede">Click a card and the note slides out over whatever you&rsquo;re doing. Click away and it slides back. EdgeNotes is a free app for the Mac.</p>
+    <p class="get">
+      <a class="btn" href="https://github.com/blackprince001/edgenotes/releases/latest/download/EdgeNotes.dmg">Download for Mac</a>
+      <span class="small">macOS 14 or later, on Apple silicon or Intel</span>
+    </p>
+    <p class="try" data-js hidden>Try it here. The cards on the right edge of this page work. Open one, write in it, change its colour, or send it to the other side.</p>
+  </section>
+
+  <!-- The deck. app.js fills it, and it is left out when scripts are off. -->
+  <section id="demo" aria-label="Demo notes" data-js hidden></section>
+
+  <section class="wrap split" id="capture">
+    <div>
+      <h2>Write it down before it&rsquo;s gone</h2>
+      <p>Press <kbd>⇧⌥Space</kbd> in any app and a small box opens. Type, press Return, and it&rsquo;s a note on the deck.</p>
+      <p>You can paste into the box too, or drop a link, a picture, some code or a file on it.</p>
+    </div>
+    <form class="capture" id="capture-form">
+      <label class="hidden" for="capture-text">Quick note</label>
+      <textarea id="capture-text" rows="1" placeholder="Try one…" maxlength="400"></textarea>
+      <div class="capture__foot">
+        <span>Return saves<span class="keys">  ·  Shift+Return adds a line</span></span>
+        <button type="submit">Save</button>
+      </div>
+      <p class="hidden" id="capture-status" role="status"></p>
+    </form>
+  </section>
+
+  <section class="wrap" id="tidy">
+    <div class="intro">
+      <h2>Rough notes get tidied up</h2>
+      <p>A few seconds after you put a note away, it gets a title and some tags. A link gets its details, and a note with something left to do gets a dot on its card. Your own words stay as you wrote them, and you can undo anything that was added.</p>
+    </div>
+    <div class="pair">
+      <figure>
+        <div class="paper" style="--note: var(--blue)">
+          <p class="hand">need to rerun the eval with seed 3 before friday<br>https://arxiv.org/abs/1706.03762</p>
+        </div>
+        <figcaption>What you typed</figcaption>
+      </figure>
+      <figure>
+        <div class="paper" style="--note: var(--blue)">
+          <p class="hand paper__title">Eval Rerun with Seed 3</p>
+          <p class="tags"><span>#eval</span><span>#seed</span><span>#friday</span><span>#arxiv</span></p>
+          <p class="undo">Added for you. Undo: <u>title</u> <u>tags</u> <u>link details</u></p>
+          <p class="hand">need to rerun the eval with seed 3 before friday<br>https://arxiv.org/abs/1706.03762</p>
+          <p class="hand">Attention Is All You Need<br>Ashish Vaswani, Noam Shazeer, Niki Parmar&hellip; (2017)</p>
+        </div>
+        <figcaption>A few seconds later. arXiv links also get the abstract and a BibTeX entry.</figcaption>
+      </figure>
+    </div>
+    <p class="small intro">Titles and tags are worked out on your Mac. They&rsquo;re best on macOS 26 with Apple Intelligence, and more basic without it. Looking up a link contacts that site. Each part has a switch in Settings.</p>
+  </section>
+
+  <section class="wrap split" id="find">
+    <div>
+      <h2>Find a note when you&rsquo;ve forgotten the words</h2>
+      <p>Press <kbd>⌥⌘L</kbd> to see every note, archived ones too. Search looks for the words you typed first, then for notes that mean something close.</p>
+      <p>It runs on your Mac. Searching by meaning works in English, and it sometimes misses.</p>
+    </div>
+    <div class="finder" id="finder">
+      <p class="finder__field" aria-hidden="true"><span id="finder-query">tooth appointment</span></p>
+      <div class="finder__tries" role="group" aria-label="Example searches" data-js hidden></div>
+      <ul id="finder-results" aria-live="polite">
+        <li style="--note: var(--pink)"><b>Dentist</b><span>call the dentist about the crown</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap" id="away">
+    <h2 class="intro">Say it, share it, or send it from your phone</h2>
+    <ul class="trio">
+      <li class="paper" style="--note: var(--peach)">
+        <h3 class="hand">Hold and talk</h3>
+        <p>Hold <kbd>⌃⌥⌘V</kbd>, say it, let go. The words are written out on your Mac and the recording stays with the note.</p>
+      </li>
+      <li class="paper" style="--note: var(--green)">
+        <h3 class="hand">Share from any app</h3>
+        <p>Choose Share, then EdgeNotes, in Safari, Preview or Finder. Links, text, pictures and files all work.</p>
+      </li>
+      <li class="paper" style="--note: var(--purple)">
+        <h3 class="hand">Save from your iPhone</h3>
+        <p>Anything saved to the notes folder&rsquo;s Inbox becomes a note on your Mac. <a href="https://github.com/blackprince001/edgenotes/blob/main/docs/iphone-shortcut.md">Make a Shortcut for it</a>.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="wrap split" id="files">
+    <div>
+      <h2>Your notes are plain files</h2>
+      <p>Each note is a Markdown file in a folder. That folder is in iCloud Drive to begin with, so your notes sync between your Macs and open in the Files app on your iPhone.</p>
+      <p>Prefer Dropbox or an Obsidian vault? Pick any folder. There&rsquo;s no account, and nothing to export if you leave.</p>
+    </div>
+    <pre class="code" tabindex="0" aria-label="A checklist as a file"><code>---
+title: Packing
+color: 2
+type: checklist
+tags: [trip]
+---
+- [x] passport
+- [ ] charger</code></pre>
+  </section>
+
+  <section class="wrap guide" id="use">
+    <h2>How to use it</h2>
+    <div class="guide__cols">
+      <div>
+        <h3>Set it up</h3>
+        <ol class="steps">
+          <li>Open the download and drag EdgeNotes to Applications.</li>
+          <li>Open EdgeNotes. Your Mac asks once if you&rsquo;re sure, so click Open.</li>
+          <li>Look for the deck on the edge of the screen and the note icon in the menu bar. There&rsquo;s no Dock icon.</li>
+        </ol>
+
+        <h3>Move around the deck</h3>
+        <ul class="tips">
+          <li>Click a card to open it. Press Esc, or click anywhere else, to put it back.</li>
+          <li>Drag a card to the other half of the screen to keep it on that side.</li>
+          <li>Drag the + to move the whole deck.</li>
+          <li>Right-click the + for a new checklist.</li>
+          <li>Archive a note to take it off the deck without deleting it.</li>
+          <li>For a smaller deck, click the menu bar icon and untick Keep Open under Deck. It rests as a thin strip until you point at it.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Shortcuts that work in any app</h3>
+        <dl class="shortcuts">
+          <div><dt>Quick capture</dt><dd><kbd>⇧⌥Space</kbd></dd></div>
+          <div><dt>New note</dt><dd><kbd>⌥⌘N</kbd></dd></div>
+          <div><dt>Voice note (hold)</dt><dd><kbd>⌃⌥⌘V</kbd></dd></div>
+          <div><dt>Open the last note again</dt><dd><kbd>⌥⌘O</kbd></dd></div>
+          <div><dt>All notes and search</dt><dd><kbd>⌥⌘L</kbd></dd></div>
+          <div><dt>Hide or show the deck</dt><dd><kbd>⌃⌥⌘H</kbd></dd></div>
+        </dl>
+        <h3>In an open note</h3>
+        <dl class="shortcuts">
+          <div><dt>Put it back</dt><dd><kbd>Esc</kbd> or <kbd>⌘Return</kbd></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap split" id="tools">
+    <div>
+      <h2>Works from the terminal and with AI tools</h2>
+      <p>The app is also a <code>note</code> command, so a script can leave you a note.</p>
+      <p>It has an MCP server as well. Connect an AI tool you already use and it can save notes, search them and answer questions about them. It can&rsquo;t delete any, but it can read them all, so nothing is connected until you set it up.</p>
+      <p><a href="https://github.com/blackprince001/edgenotes#the-note-command">Set up either one</a></p>
+    </div>
+    <pre class="code" tabindex="0" aria-label="Examples of the note command"><code>note "try lr warmup on the ablation"
+
+git log --oneline -5 | note --title "Shipped"</code></pre>
+  </section>
+
+  <section class="wrap end">
+    <h2>Get EdgeNotes</h2>
+    <p class="get">
+      <a class="btn" href="https://github.com/blackprince001/edgenotes/releases/latest/download/EdgeNotes.dmg">Download for Mac</a>
+      <span class="small">Free. macOS 14 or later, on Apple silicon or Intel</span>
+    </p>
+  </section>
+</main>
+
+<footer class="wrap footer small">
+  <p><a href="https://github.com/blackprince001/edgenotes/issues">Report a problem</a> <a href="https://github.com/blackprince001/edgenotes/releases">All versions</a></p>
+  <p>Inspired by <a href="https://holdmynotes.app/">Hold My Notes</a>. The handwriting is <a href="https://plus.excalidraw.com/excalifont">Excalifont</a>.</p>
+  <p class="made">Made with love by <a href="https://github.com/blackprince001"><img src="https://github.com/blackprince001.png?size=48" alt="" width="22" height="22" loading="lazy"> blackprince001</a></p>
+</footer>
+</body>
+</html>

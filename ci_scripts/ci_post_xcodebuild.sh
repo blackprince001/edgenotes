@@ -48,11 +48,13 @@ if [ -z "$RELEASE" ]; then
 fi
 RELEASE_ID=$(echo "$RELEASE" | json "['id']")
 
-# Replace an earlier DMG with the same name.
-NAME=$(basename "$DMG")
-OLD=$(echo "$RELEASE" | python3 -c "import json,sys; print(next((str(a['id']) for a in json.load(sys.stdin)['assets'] if a['name']=='$NAME'), ''))")
-[ -n "$OLD" ] && api -X DELETE "https://api.github.com/repos/$REPO/releases/assets/$OLD"
+# Upload it under its version, and as EdgeNotes.dmg for the website's download button.
+# Either replaces an earlier DMG with the same name.
+for NAME in "$(basename "$DMG")" EdgeNotes.dmg; do
+    OLD=$(echo "$RELEASE" | python3 -c "import json,sys; print(next((str(a['id']) for a in json.load(sys.stdin)['assets'] if a['name']=='$NAME'), ''))")
+    [ -n "$OLD" ] && api -X DELETE "https://api.github.com/repos/$REPO/releases/assets/$OLD"
 
-api -X POST -H "Content-Type: application/x-apple-diskimage" --data-binary "@$DMG" \
-    "https://uploads.github.com/repos/$REPO/releases/$RELEASE_ID/assets?name=$NAME" >/dev/null
-echo "Uploaded $NAME to $TAG"
+    api -X POST -H "Content-Type: application/x-apple-diskimage" --data-binary "@$DMG" \
+        "https://uploads.github.com/repos/$REPO/releases/$RELEASE_ID/assets?name=$NAME" >/dev/null
+    echo "Uploaded $NAME to $TAG"
+done
