@@ -15,6 +15,8 @@ targets:
       - path: Sources
       - path: Resources
         buildPhase: resources
+    dependencies:
+      - target: EdgeNotesShare
     info:
       path: Config/Info.plist
       properties:
@@ -29,6 +31,11 @@ targets:
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         LSApplicationCategoryType: public.app-category.productivity
         LSUIElement: true
+        NSMicrophoneUsageDescription: EdgeNotes records while you hold the voice note shortcut.
+        NSSpeechRecognitionUsageDescription: EdgeNotes turns your voice notes into text on this Mac.
+        CFBundleURLTypes:
+          - CFBundleURLName: work.pkab.edgenotes
+            CFBundleURLSchemes: [edgenotes]
     settings:
       base:
         PRODUCT_NAME: EdgeNotes
@@ -38,9 +45,52 @@ targets:
         DEVELOPMENT_TEAM: ADAX4SK9V7
         CODE_SIGN_STYLE: Automatic
         ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_ENTITLEMENTS: Config/EdgeNotes.entitlements
         SWIFT_VERSION: "5.0"
         GENERATE_INFOPLIST_FILE: NO
         COMBINE_HIDPI_IMAGES: YES
+
+  # "Share → EdgeNotes". build.sh builds the same thing with swiftc.
+  EdgeNotesShare:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: ShareExtension
+      - path: Sources/Handoff.swift
+    info:
+      path: Config/Share-Info.plist
+      properties:
+        CFBundleName: EdgeNotesShare
+        CFBundleDisplayName: EdgeNotes
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundlePackageType: XPC!
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsWebPageWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 20
+              NSExtensionActivationSupportsMovieWithMaxCount: 1
+              NSExtensionActivationSupportsFileWithMaxCount: 20
+    settings:
+      base:
+        PRODUCT_NAME: EdgeNotesShare
+        PRODUCT_BUNDLE_IDENTIFIER: work.pkab.edgenotes.share
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        DEVELOPMENT_TEAM: ADAX4SK9V7
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_ENTITLEMENTS: Config/Share.entitlements
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: NO
 
 # A shared scheme, committed to the repo. Xcode Cloud can only build schemes that are shared.
 schemes:

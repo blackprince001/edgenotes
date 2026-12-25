@@ -4,20 +4,25 @@ import Foundation
 /// System-wide shortcuts through the Carbon hotkey API, which needs no Accessibility permission.
 enum HotKeys {
     static var handlers: [UInt32: () -> Void] = [:]
+    static var releaseHandlers: [UInt32: () -> Void] = [:]
     static var refs: [EventHotKeyRef?] = []
 
     static func install() {
-        var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        let specs = [kEventHotKeyPressed, kEventHotKeyReleased].map {
+            EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32($0))
+        }
         InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
             var id = EventHotKeyID()
             GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID),
                               nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
-            HotKeys.handlers[id.id]?()
+            let released = GetEventKind(event) == UInt32(kEventHotKeyReleased)
+            (released ? HotKeys.releaseHandlers : HotKeys.handlers)[id.id]?()
             return noErr
-        }, 1, &spec, nil, nil)
+        }, specs.count, specs, nil, nil)
     }
 
-    static func register(key: Int, modifiers: Int, action: @escaping () -> Void) {
+    /// `onRelease` runs when the keys come back up, for shortcuts that are held down.
+    static func register(key: Int, modifiers: Int, onRelease: (() -> Void)? = nil, action: @escaping () -> Void) {
         let id = UInt32(handlers.count + 1)
         var ref: EventHotKeyRef?
         let status = RegisterEventHotKey(UInt32(key), UInt32(modifiers),
@@ -25,6 +30,7 @@ enum HotKeys {
                                          GetApplicationEventTarget(), 0, &ref)
         if status != noErr { NSLog("EdgeNotes: hotkey \(key) not registered (\(status))") }
         handlers[id] = action
+        releaseHandlers[id] = onRelease
         refs.append(ref)
     }
 }

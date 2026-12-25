@@ -12,6 +12,16 @@ struct Note: Codable, Identifiable, Equatable {
     var fontSize: Double?
     /// Set when the note is a checklist; `body` is then unused. Optional so older notes still load.
     var items: [ChecklistItem]?
+    /// Fixes the note's place on the deck: newest first.
+    var created = Date()
+    var tags: [String] = []
+    /// On the screen edge opposite the main deck.
+    var otherSide = false
+    /// Header lines this version doesn't know, kept so saving never loses them.
+    var extra: [String] = []
+
+    /// Only what the old notes.json held; the fields above came later and take their defaults.
+    private enum CodingKeys: String, CodingKey { case id, title, body, color, archived, updated, fontSize, items }
 
     var isChecklist: Bool { items != nil }
 
@@ -27,6 +37,11 @@ struct Note: Codable, Identifiable, Equatable {
         if let items { return items.first { !$0.isBlank }?.text ?? "New checklist" }
         let first = body.split(separator: "\n").first.map(String.init) ?? ""
         return first.isEmpty ? "New note" : first
+    }
+
+    /// The label cut to fit a menu, so an untitled note's first line can't stretch it.
+    var menuLabel: String {
+        label.count > 36 ? label.prefix(35).trimmingCharacters(in: .whitespaces) + "…" : label
     }
 
     /// "2/5" for a checklist with two of five items ticked; nil for a plain note.
@@ -87,6 +102,7 @@ enum Edge: String {
     case left, right
     /// +1 toward the right of the screen, -1 toward the left. Multiplies x offsets so one layout serves both sides.
     var outward: CGFloat { self == .right ? 1 : -1 }
+    var opposite: Edge { self == .right ? .left : .right }
     var alignment: Alignment { self == .right ? .topTrailing : .topLeading }
 }
 
