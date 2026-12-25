@@ -76,6 +76,17 @@ The buttons at the bottom of a note hide after two seconds so the writing can us
 
 Notes save as you type. Empty notes are dropped when you close them.
 
+### Quick capture
+
+Press ⇧⌥Space in any app, or choose **Quick Capture** in the menu bar icon. A small box opens on the screen with the pointer. Type and press Return, and it's a note on the deck. Shift+Return adds a line. Esc, clicking away or the shortcut again closes the box, and what you typed is still there next time.
+
+You can also paste into the box, or drop things on the box or the deck:
+
+- A link becomes a note with the link, titled from the page when it can be.
+- A picture or screenshot is saved in the notes folder under `attachments/` and linked from the note. It syncs with the note, and the note shows a small preview you can click.
+- Code goes in a code block.
+- A PDF or any other file is linked where it is, not copied. That link only works on a Mac that has the file at the same place.
+
 ## Where notes live
 
 Each note is its own Markdown file in a folder. By default that folder is `EdgeNotes` in iCloud Drive:
