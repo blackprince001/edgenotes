@@ -51,7 +51,7 @@ final class Tidier {
         let since = defaults.object(forKey: "tidySince") as? Date ?? Date()
         let seen = seen
         let waiting = store.notes.filter {
-            !$0.archived && !$0.isEmpty && $0.updated > since && $0.id != store.openID
+            !$0.archived && !$0.isEmpty && !$0.body.contains(VoiceNote.pending) && $0.updated > since && $0.id != store.openID
                 && seen[$0.id.uuidString] != Tidy.contentHash($0)
         }
         guard let note = waiting.first(where: { Date().timeIntervalSince($0.updated) >= quiet }) else {
@@ -79,7 +79,7 @@ final class Tidier {
         var suggestion: Suggestion?
         if wantsTitle || wantsTags {
             if !Tidy.isThin(Tidy.prose(note)) {
-                suggestion = await suggest(Tidy.userText(note))
+                suggestion = await suggest(Tidy.withoutAttachments(Tidy.userText(note)))
             } else if let title = found.first?.1.title {
                 suggestion = Suggestion(title: title, tags: []) // a bare link is named after its page
             }

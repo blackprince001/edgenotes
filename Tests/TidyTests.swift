@@ -51,6 +51,27 @@ final class TidyTests: XCTestCase {
         XCTAssertEqual(note.body, edited)
     }
 
+    func testAttachmentLinksAreNotWriting() {
+        let note = Note(body: "![a \\[b\\] c.png](attachments/1/a%20b.png)\n\n[Recording](attachments/1/voice.m4a) [x](file:///tmp/x.pdf)")
+        XCTAssertEqual(Tidy.prose(note), "")
+        XCTAssertEqual(Tidy.withoutAttachments("see [docs](https://a.com)"), "see [docs](https://a.com)")
+    }
+
+    @MainActor
+    func testAVoiceNoteWaitsForItsWords() async throws {
+        try XCTSkipUnless(NotesFolder.isSandbox, "set EDGENOTES_FOLDER to run")
+        let store = Store()
+        let note = Note(body: VoiceNote.body(link: "[Recording](attachments/1/voice.m4a)"))
+        let suite = "tidy-voice-\(UUID())", defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite); store.delete(note.id) }
+        let tidier = Tidier(store: store, defaults: defaults, quiet: 0.1,
+                            suggest: { _ in Suggestion(title: "Wrong", tags: []) }, lookUp: { _ in nil })
+        tidier.start()
+        store.insert(note)
+        try await Task.sleep(for: .seconds(0.6))
+        XCTAssertEqual(store.note(note.id)?.title, "")
+    }
+
     func testTodos() {
         for line in ["need to rerun the eval with seed 3", "- TODO: fix", "todo", "- [ ] charger",
                      "Remember to call mum", "I need to book flights", "don't forget the milk"] {

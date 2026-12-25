@@ -176,9 +176,15 @@ enum Tidy {
         addWord(key, to: "auto-links", in: &note)
     }
 
+    /// Links to recordings, pictures and files say nothing about the note.
+    static func withoutAttachments(_ text: String) -> String {
+        text.replacingOccurrences(of: #"!?\[(\\.|[^\]\\])*\]\((attachments/|file://)[^)]*\)"#, with: "", options: .regularExpression)
+    }
+
     /// The writing without its links, to judge whether there is enough to name.
     static func prose(_ note: Note) -> String {
-        links(in: userText(note)).reduce(userText(note)) { $0.replacingOccurrences(of: $1.written, with: "") }
+        let text = withoutAttachments(userText(note))
+        return links(in: text).reduce(text) { $0.replacingOccurrences(of: $1.written, with: "") }
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
