@@ -25,8 +25,11 @@ echo "Signing as: $IDENTITY"
 VERSION="$VERSION" UNIVERSAL=1 ./build.sh
 
 # Hardened runtime and a secure timestamp are both required for notarisation.
+# The share extension is signed first, with its own entitlements, then the app around it.
+codesign --force --options runtime --entitlements Config/Share.entitlements --timestamp --sign "$IDENTITY" \
+    EdgeNotes.app/Contents/PlugIns/EdgeNotesShare.appex
 codesign --force --options runtime --entitlements Config/EdgeNotes.entitlements --timestamp --sign "$IDENTITY" EdgeNotes.app
-codesign --verify --strict --verbose=2 EdgeNotes.app
+codesign --verify --strict --deep --verbose=2 EdgeNotes.app
 
 # Notarise and staple the app itself, so its first launch works offline
 # once it has been copied out of the DMG.
