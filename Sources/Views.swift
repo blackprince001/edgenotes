@@ -98,6 +98,7 @@ private struct DeckCard: View {
         }
         .frame(width: floating ? cardWidth : cardWidth + 20, height: cardHeight)
         .background(noteColor(note.color), in: shape)
+        .overlay(alignment: edge == .right ? .topLeading : .topTrailing) { TodoMarker(note: note).padding(.horizontal, 17).padding(.top, 4) }
         .shadow(color: .black.opacity(floating ? 0.3 : hovered ? 0.36 : 0.26), radius: floating ? 8 : hovered ? 10 : 6,
                 x: -2 * edge.outward, y: floating ? 5 : 3)
         .rotationEffect(.degrees(hovered || floating ? 0 : -1.5 * edge.outward),
@@ -285,6 +286,8 @@ struct NoteView: View {
                         .padding(.horizontal, 16)
                         .padding(.top, 28) // leaves the top strip free for dragging
                         .onSubmit { focusBody(note) }
+
+                    NoteExtras(store: store, id: id)
 
                     Group {
                         if note.isChecklist {

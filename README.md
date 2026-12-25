@@ -76,6 +76,18 @@ The buttons at the bottom of a note hide after two seconds so the writing can us
 
 Notes save as you type. Empty notes are dropped when you close them.
 
+### Tidying
+
+A few seconds after you put a note down, EdgeNotes tidies it:
+
+- An untitled note gets a short title, and a note without tags gets up to four. On macOS 26 with Apple Intelligence they come from Apple's on-device model. Elsewhere the suggestions are basic, English only, and often there are none.
+- A link gets details added under it: title, authors, abstract and BibTeX for arXiv, description and stars for GitHub, and the page title for anything else. This contacts the linked site. Checklists are skipped.
+- A note with something left to do gets a small dot on its card: an unticked box, or a line starting with words like "TODO", "need to" or "remember to" (English only).
+
+Your own words are never changed. An open note says what was added, with one-click undo, and an undone suggestion doesn't come back. Add or remove tags under the title. Notes written before you first ran this version are left alone until you edit them.
+
+**Settings…** in the menu bar icon switches each part off. There you can also add a Claude API key, which is off by default and kept in your Keychain. With a key, notes get a **Summarise** button, and a note with an arXiv link gets **Summarise paper**. Clicking one sends the note's text, or the paper's address, to Anthropic.
+
 ## Where notes live
 
 Each note is its own Markdown file in a folder. By default that folder is `EdgeNotes` in iCloud Drive:
@@ -127,6 +139,10 @@ Only one copy of EdgeNotes runs at a time, so two copies can't overwrite each ot
 | `Sources/NoteFile.swift` | Reading and writing one note as Markdown |
 | `Sources/Store.swift` | The notes in memory, kept in step with the notes folder |
 | `Sources/Views.swift` | The deck, the cards and the note, in SwiftUI |
+| `Sources/Tidy.swift`, `Sources/TidyRules.swift` | Tidying quiet notes: marks, undo, to-dos and cleaning model output |
+| `Sources/Suggester.swift`, `Sources/Claude.swift` | The on-device model and fallback; Claude summaries and the API key |
+| `Sources/LinkLookup.swift` | Fetching link details safely |
+| `Sources/TidyViews.swift`, `Sources/Settings.swift` | Tags, undo and the to-do dot; the settings window |
 | `Sources/Windows.swift` | The deck's hover tracking and the spring that moves the note window |
 | `Sources/AppDelegate.swift` | Windows, opening and closing notes, menus |
 | `Sources/HotKeys.swift` | The global shortcuts |
