@@ -15,11 +15,11 @@ final class Store: ObservableObject {
     /// Card whose note is out of the deck; the note window stands in for it.
     @Published var hiddenCardID: UUID?
     /// Which edge the deck is on, and how far down it hangs (a fraction of the screen height).
-    @Published var edge = Edge(rawValue: UserDefaults.standard.string(forKey: "deckEdge") ?? "") ?? .right {
-        didSet { UserDefaults.standard.set(edge.rawValue, forKey: "deckEdge") }
+    @Published var edge = Edge(rawValue: prefs.string(forKey: "deckEdge") ?? "") ?? .right {
+        didSet { prefs.set(edge.rawValue, forKey: "deckEdge") }
     }
-    @Published var deckTop = UserDefaults.standard.object(forKey: "deckTop") as? Double ?? 0.14 {
-        didSet { UserDefaults.standard.set(deckTop, forKey: "deckTop") }
+    @Published var deckTop = prefs.object(forKey: "deckTop") as? Double ?? 0.14 {
+        didSet { prefs.set(deckTop, forKey: "deckTop") }
     }
     /// True while the deck is being dragged to a new place.
     @Published var dragging = false
@@ -34,23 +34,10 @@ final class Store: ObservableObject {
     private var watcher: DispatchSourceFileSystemObject?
     private var rescan: DispatchWorkItem?
 
-    static var iCloudFolder: URL? {
-        let drive = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
-        guard FileManager.default.fileExists(atPath: drive.path) else { return nil }
-        return drive.appendingPathComponent("EdgeNotes", isDirectory: true)
-    }
-
-    static var localFolder: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("EdgeNotes/Notes", isDirectory: true)
-    }
-
     init() {
-        let saved = UserDefaults.standard.string(forKey: "notesFolder").map { URL(fileURLWithPath: $0, isDirectory: true) }
-        folder = saved ?? Store.iCloudFolder ?? Store.localFolder
+        folder = NotesFolder.current
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        importOldFile()
+        if !NotesFolder.isSandbox { importOldFile() }
         reload()
         watch()
     }
@@ -64,10 +51,17 @@ final class Store: ObservableObject {
 
     func add(checklist: Bool = false) -> Note {
         let note = Note(color: notes.count % palette.count,
-                        fontSize: UserDefaults.standard.object(forKey: "defaultFontSize") as? Double,
+                        fontSize: prefs.object(forKey: "defaultFontSize") as? Double,
                         items: checklist ? [ChecklistItem()] : nil)
-        notes.append(note)
+        notes.insert(note, at: 0)
         return note // written once it has some text
+    }
+
+    /// Adds a note that already has something in it, and writes it straight away.
+    func insert(_ note: Note) {
+        notes.insert(note, at: 0)
+        dirty.insert(note.id)
+        save()
     }
 
     func update(_ id: UUID, _ change: (inout Note) -> Void) {
@@ -83,6 +77,7 @@ final class Store: ObservableObject {
         dirty.remove(id)
         onDisk.remove(id)
         try? FileManager.default.removeItem(at: url(for: id))
+        Attachments.remove(for: id, in: folder)
     }
 
     // MARK: Writing
@@ -155,10 +150,11 @@ final class Store: ObservableObject {
                 merged.append(note) // not written yet
             }
         }
-        for note in found.values.sorted(by: { $0.updated < $1.updated }) {
+        for note in found.values {
             onDisk.insert(note.id)
             merged.append(note)
         }
+        merged.sort { ($0.created, $0.id.uuidString) > ($1.created, $1.id.uuidString) }
         if merged != notes { notes = merged }
     }
 
@@ -185,8 +181,9 @@ final class Store: ObservableObject {
     func move(to newFolder: URL) {
         guard newFolder.standardizedFileURL != folder.standardizedFileURL else { return }
         save()
+        Attachments.copyAll(from: folder, to: newFolder)
         folder = newFolder
-        UserDefaults.standard.set(newFolder.path, forKey: "notesFolder")
+        prefs.set(newFolder.path, forKey: "notesFolder")
         try? FileManager.default.createDirectory(at: newFolder, withIntermediateDirectories: true)
         onDisk.removeAll()
         reload()

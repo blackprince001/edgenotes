@@ -11,6 +11,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var lastID: UUID?
     var subs = Set<AnyCancellable>()
 
+    // Each feature lives in its own file.
+    lazy var capture = CaptureController(app: self)
+    lazy var allNotes = AllNotesController(app: self)
+    lazy var tidier = Tidier(store: store)
+    lazy var voice = VoiceController(app: self)
+    lazy var settings = SettingsController(app: self)
+    lazy var inbox = Inbox(store: store)
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         registerBundledFont()
         buildMainMenu()
@@ -22,6 +30,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         HotKeys.register(key: kVK_ANSI_N, modifiers: cmdKey | optionKey) { [weak self] in self?.newNote() }
         HotKeys.register(key: kVK_ANSI_O, modifiers: cmdKey | optionKey) { [weak self] in self?.reopenLast() }
         HotKeys.register(key: kVK_ANSI_H, modifiers: cmdKey | optionKey | controlKey) { [weak self] in self?.toggleHidden() }
+        HotKeys.register(key: kVK_Space, modifiers: optionKey | shiftKey) { [weak self] in self?.showCapture() }
+        HotKeys.register(key: kVK_ANSI_L, modifiers: cmdKey | optionKey) { [weak self] in self?.showAllNotes() }
+        HotKeys.register(key: kVK_ANSI_V, modifiers: cmdKey | optionKey | controlKey,
+                         onRelease: { [weak self] in self?.voice.stop() }) { [weak self] in self?.voice.start() }
+        tidier.start()
+        inbox.start()
 
         store.$notes
             .receive(on: DispatchQueue.main)
@@ -136,14 +150,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Cards stay fanned out at the edge all the time. On unless turned off from the menu.
     private var keepOpen: Bool {
-        get { UserDefaults.standard.object(forKey: "keepOpen") as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: "keepOpen") }
+        get { prefs.object(forKey: "keepOpen") as? Bool ?? true }
+        set { prefs.set(newValue, forKey: "keepOpen") }
     }
 
     /// Leaves full-screen apps alone unless turned off from the menu.
     private var hideInFullScreen: Bool {
-        get { UserDefaults.standard.object(forKey: "hideInFullScreen") as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: "hideInFullScreen") }
+        get { prefs.object(forKey: "hideInFullScreen") as? Bool ?? true }
+        set { prefs.set(newValue, forKey: "hideInFullScreen") }
     }
 
     /// Without .fullScreenAuxiliary, macOS keeps a window out of full-screen spaces by itself.
@@ -252,7 +266,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private var noteSize: CGSize {
-        let saved = UserDefaults.standard
+        let saved = prefs
         let width = saved.double(forKey: "noteWidth"), height = saved.double(forKey: "noteHeight")
         return CGSize(width: width > 0 ? width : 440, height: height > 0 ? height : 320)
     }
@@ -288,6 +302,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     // MARK: Notes
+
+    @objc func showCapture() { capture.show() }
+    @objc func showAllNotes() { allNotes.show() }
+    @objc func showSettings() { settings.show() }
 
     @objc func newNote() {
         openNote(store.add().id)
@@ -346,8 +364,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func rememberSize(of panel: NSWindow) {
         guard !spring.isRunning else { return } // mid-slide the window is not at its real size
-        UserDefaults.standard.set(panel.frame.width, forKey: "noteWidth")
-        UserDefaults.standard.set(panel.frame.height, forKey: "noteHeight")
+        prefs.set(panel.frame.width, forKey: "noteWidth")
+        prefs.set(panel.frame.height, forKey: "noteHeight")
     }
 
     private func present(_ id: UUID) {
@@ -458,6 +476,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         menu.addItem(withTitle: "New Note  ⌥⌘N", action: #selector(newNote), keyEquivalent: "").target = self
         menu.addItem(withTitle: "New Checklist", action: #selector(newChecklist), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Quick Capture  ⇧⌥Space", action: #selector(showCapture), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "All Notes  ⌥⌘L", action: #selector(showAllNotes), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Reopen Last Note  ⌥⌘O", action: #selector(reopenLast), keyEquivalent: "").target = self
         menu.addItem(.separator())
         for note in store.active { menu.addItem(item(for: note)) }
@@ -477,6 +497,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         right.target = self
         right.state = store.edge == .right ? .on : .off
         menu.addItem(.separator())
+        menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
         let folderItem = NSMenuItem(title: "Notes Folder", action: nil, keyEquivalent: "")
         let folderMenu = NSMenu()
         let path = folderMenu.addItem(withTitle: store.folder.path.replacingOccurrences(
@@ -484,7 +505,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         path.isEnabled = false
         folderMenu.addItem(withTitle: "Show in Finder", action: #selector(showFolder), keyEquivalent: "").target = self
         folderMenu.addItem(withTitle: "Choose Folder…", action: #selector(chooseFolder), keyEquivalent: "").target = self
-        if let iCloud = Store.iCloudFolder, iCloud.standardizedFileURL != store.folder.standardizedFileURL {
+        if let iCloud = NotesFolder.iCloud, iCloud.standardizedFileURL != store.folder.standardizedFileURL {
             folderMenu.addItem(withTitle: "Use iCloud Drive", action: #selector(useICloud), keyEquivalent: "").target = self
         }
         folderItem.submenu = folderMenu
@@ -506,7 +527,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func useICloud() {
         closeNote()
-        if let iCloud = Store.iCloudFolder { store.move(to: iCloud) }
+        if let iCloud = NotesFolder.iCloud { store.move(to: iCloud) }
     }
 
     @objc private func chooseFolder() {

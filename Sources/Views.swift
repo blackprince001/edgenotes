@@ -352,7 +352,7 @@ struct NoteView: View {
             }
             SizeMenu(size: note.fontSize) { size in
                 store.update(id) { $0.fontSize = size }
-                UserDefaults.standard.set(size, forKey: "defaultFontSize")
+                prefs.set(size, forKey: "defaultFontSize")
             }
             ChecklistMenu(isChecklist: note.isChecklist, convert: convert(toChecklist:)) { change in
                 store.update(id) { note in

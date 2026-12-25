@@ -35,6 +35,13 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>CFBundleVersion</key><string>$VERSION</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
+    <key>NSMicrophoneUsageDescription</key><string>EdgeNotes records while you hold the voice note shortcut.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>EdgeNotes turns your voice notes into text on this Mac.</string>
+    <key>CFBundleURLTypes</key>
+    <array><dict>
+        <key>CFBundleURLName</key><string>work.pkab.edgenotes</string>
+        <key>CFBundleURLSchemes</key><array><string>edgenotes</string></array>
+    </dict></array>
 </dict>
 </plist>
 EOF
