@@ -262,7 +262,8 @@ final class CaptureController: NSObject, NSWindowDelegate, NSTextViewDelegate {
         root.drop = { [weak self] in self?.drop($0) ?? false }
         root.registerForDraggedTypes(CaptureTextView.types)
 
-        let scroll = NSScrollView()
+        // Full width from the start: growing it later would widen the text with it, and lines wouldn't wrap.
+        let scroll = NSScrollView(frame: NSRect(x: padding, y: 0, width: width - 2 * padding, height: 30))
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
@@ -280,7 +281,9 @@ final class CaptureController: NSObject, NSWindowDelegate, NSTextViewDelegate {
         text.textContainer?.lineFragmentPadding = 0
         text.textContainer?.widthTracksTextView = true
         text.autoresizingMask = .width
+        text.isHorizontallyResizable = false
         text.isVerticallyResizable = true
+        text.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
         text.setAccessibilityLabel("Quick note")
         text.setAccessibilityPlaceholderValue(CaptureTextView.placeholder)
         text.string = draft
