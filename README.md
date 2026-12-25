@@ -76,6 +76,33 @@ The buttons at the bottom of a note hide after two seconds so the writing can us
 
 Notes save as you type. Empty notes are dropped when you close them.
 
+## The `note` command
+
+The app is also a command. Link it once:
+
+```sh
+sudo ln -s /Applications/EdgeNotes.app/Contents/MacOS/EdgeNotes /usr/local/bin/note
+```
+
+`/usr/local/bin` is already on your `PATH`, and `sudo` is needed because the folder belongs to the system. If it says `No such file or directory`, run `sudo mkdir -p /usr/local/bin` first.
+
+```sh
+note "try lr warmup on the ablation"
+git log --oneline -5 | note --title "Shipped today"
+```
+
+Each call writes one new note. The app doesn't need to be running. `note --help` lists the rest.
+
+## AI tools
+
+EdgeNotes includes an [MCP](https://modelcontextprotocol.io) server, so a tool like Claude Code can save notes and answer questions about them:
+
+```sh
+claude mcp add --scope user edgenotes -- /Applications/EdgeNotes.app/Contents/MacOS/EdgeNotes mcp
+```
+
+It can add, search, read, update, archive and list notes. It can't delete them, and it only touches note files in your notes folder. An AI tool connected this way can read all your notes, archived ones included.
+
 ## Where notes live
 
 Each note is its own Markdown file in a folder. By default that folder is `EdgeNotes` in iCloud Drive:
@@ -128,6 +155,8 @@ Only one copy of EdgeNotes runs at a time, so two copies can't overwrite each ot
 | `Sources/Store.swift` | The notes in memory, kept in step with the notes folder |
 | `Sources/Views.swift` | The deck, the cards and the note, in SwiftUI |
 | `Sources/Windows.swift` | The deck's hover tracking and the spring that moves the note window |
+| `Sources/CLI.swift`, `Sources/MCP.swift` | The `note` command and the MCP server |
+| `Sources/NoteFolder.swift` | Reading and writing note files without the app |
 | `Sources/AppDelegate.swift` | Windows, opening and closing notes, menus |
 | `Sources/HotKeys.swift` | The global shortcuts |
 | `project.yml`, `Config/Info.plist` | The Xcode project definition, for signed releases |
