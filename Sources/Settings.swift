@@ -41,9 +41,6 @@ struct SettingsView: View {
     @AppStorage("suggestTags", store: prefs) private var tags = true
     @AppStorage("findTodos", store: prefs) private var todos = true
     @AppStorage("lookUpLinks", store: prefs) private var links = true
-    @State private var key = ""
-    @State private var hasKey = false
-    @State private var problem: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 28) {
@@ -56,34 +53,10 @@ struct SettingsView: View {
                 note("Looking up a link contacts the linked site, arXiv or GitHub.")
                 note(Suggester.status)
             }
-
-            VStack(alignment: .leading, spacing: 12) {
-                heading("Claude API (optional)")
-                if hasKey {
-                    HStack {
-                        Text("A key is saved in your Keychain.")
-                        Spacer()
-                        Button("Remove Key") {
-                            APIKey.remove()
-                            hasKey = APIKey.exists
-                        }
-                    }
-                } else {
-                    HStack {
-                        SecureField("API key", text: $key)
-                            .onSubmit(save)
-                        Button("Save", action: save)
-                            .disabled(key.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                }
-                if let problem { note(problem) }
-                note("With a key, open notes get a Summarise button. When you click it, the note's text, or the linked paper's address, is sent to Anthropic. Nothing is sent otherwise. Anthropic bills your account for each summary.")
-            }
         }
         .padding(32)
         .frame(width: 420, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .onAppear { hasKey = APIKey.exists }
     }
 
     private func heading(_ text: String) -> some View {
@@ -92,13 +65,5 @@ struct SettingsView: View {
 
     private func note(_ text: String) -> some View {
         Text(text).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func save() {
-        let typed = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !typed.isEmpty else { return }
-        problem = APIKey.save(typed) ? nil : "The Keychain would not save the key."
-        hasKey = APIKey.exists
-        key = ""
     }
 }

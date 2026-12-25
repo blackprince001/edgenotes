@@ -96,9 +96,9 @@ A few seconds after you put a note down, EdgeNotes tidies it:
 - A link gets details added under it: title, authors, abstract and BibTeX for arXiv, description and stars for GitHub, and the page title for anything else. This contacts the linked site. Checklists are skipped.
 - A note with something left to do gets a small dot on its card: an unticked box, or a line starting with words like "TODO", "need to" or "remember to" (English only).
 
-Your own words are never changed. An open note says what was added, with one-click undo, and an undone suggestion doesn't come back. Add or remove tags under the title. Notes written before you first ran this version are left alone until you edit them.
+Titles, tags and to-dos are worked out on your Mac. Your own words are never changed. An open note says what was added, with one-click undo, and an undone suggestion doesn't come back. Add or remove tags under the title. Notes written before you first ran this version are left alone until you edit them.
 
-**Settings…** in the menu bar icon switches each part off. There you can also add a Claude API key, which is off by default and kept in your Keychain. With a key, notes get a **Summarise** button, and a note with an arXiv link gets **Summarise paper**. Clicking one sends the note's text, or the paper's address, to Anthropic.
+**Settings…** in the menu bar icon switches each part off.
 
 ### Voice notes
 
@@ -135,7 +135,13 @@ Each call writes one new note. The app doesn't need to be running. `note --help`
 
 ## AI tools
 
-EdgeNotes includes an [MCP](https://modelcontextprotocol.io) server, so a tool like Claude Code can save notes and answer questions about them:
+EdgeNotes includes an [MCP](https://modelcontextprotocol.io) server, so any AI tool that speaks MCP can save notes and answer questions about them. Give the tool this command to run:
+
+```
+/Applications/EdgeNotes.app/Contents/MacOS/EdgeNotes mcp
+```
+
+In Claude Code, for example:
 
 ```sh
 claude mcp add --scope user edgenotes -- /Applications/EdgeNotes.app/Contents/MacOS/EdgeNotes mcp
@@ -195,7 +201,7 @@ Only one copy of EdgeNotes runs at a time, so two copies can't overwrite each ot
 | `Sources/Store.swift` | The notes in memory, kept in step with the notes folder |
 | `Sources/Views.swift` | The deck, the cards and the note, in SwiftUI |
 | `Sources/Tidy.swift`, `Sources/TidyRules.swift` | Tidying quiet notes: marks, undo, to-dos and cleaning model output |
-| `Sources/Suggester.swift`, `Sources/Claude.swift` | The on-device model and fallback; Claude summaries and the API key |
+| `Sources/Suggester.swift` | The on-device model and its fallback |
 | `Sources/LinkLookup.swift` | Fetching link details safely |
 | `Sources/TidyViews.swift`, `Sources/Settings.swift` | Tags, undo and the to-do dot; the settings window |
 | `Sources/Windows.swift` | The deck's hover tracking and the spring that moves the note window |

@@ -43,11 +43,11 @@ final class TidyTests: XCTestCase {
 
     func testAnEditedBlockBelongsToTheUser() {
         var note = Note(body: "x")
-        Tidy.insert(["summary"], kind: .summary, in: &note)
+        Tidy.insert(["summary"], kind: .link, in: &note)
         note.body = note.body.replacingOccurrences(of: "summary\n", with: "summary, and my thought\n")
-        XCTAssertFalse(Tidy.hasUndoable(.summary, in: note))
+        XCTAssertFalse(Tidy.hasUndoable(.link, in: note))
         let edited = note.body
-        Tidy.undoBlocks(.summary, in: &note)
+        Tidy.undoBlocks(.link, in: &note)
         XCTAssertEqual(note.body, edited)
     }
 
@@ -83,9 +83,9 @@ final class TidyTests: XCTestCase {
         }
         XCTAssertTrue(Tidy.hasOpenTodos(Note(items: [ChecklistItem(text: "a")])))
         XCTAssertFalse(Tidy.hasOpenTodos(Note(items: [ChecklistItem(text: "a", done: true), ChecklistItem()])))
-        var summarised = Note(body: "hi")
-        Tidy.insert(["Need to read more."], kind: .summary, in: &summarised)
-        XCTAssertFalse(Tidy.hasOpenTodos(summarised))
+        var added = Note(body: "hi")
+        Tidy.insert(["Need to read more."], kind: .link, in: &added)
+        XCTAssertFalse(Tidy.hasOpenTodos(added))
     }
 
     func testModelOutputIsCleaned() {
@@ -94,19 +94,6 @@ final class TidyTests: XCTestCase {
         XCTAssertLessThanOrEqual(Tidy.cleanTitle(String(repeating: "word ", count: 30))!.count, 60)
         XCTAssertEqual(Tidy.cleanTags(["#Oat Milk", "a,b", "oat-milk", "", "x\ny", "five", "six"]),
                        ["oat-milk", "a-b", "x-y", "five"])
-    }
-
-    func testClaudeRequestAndReplies() throws {
-        let request = try Claude.request(note: "hello", paper: nil, key: "k")
-        XCTAssertEqual(request.url?.host, "api.anthropic.com")
-        XCTAssertEqual(request.value(forHTTPHeaderField: "x-api-key"), "k")
-        XCTAssertFalse(String(data: request.httpBody!, encoding: .utf8)!.contains("\"k\""))
-        let ok = #"{"stop_reason":"end_turn","content":[{"type":"thinking","thinking":""},{"type":"text","text":"One.\n\nTwo."}]}"#
-        XCTAssertEqual(try Claude.parse(Data(ok.utf8), status: 200), ["One.", "Two."])
-        XCTAssertThrowsError(try Claude.parse(Data(#"{"stop_reason":"refusal","content":[]}"#.utf8), status: 200))
-        XCTAssertThrowsError(try Claude.parse(Data(#"{"error":{"message":"slow down"}}"#.utf8), status: 429)) {
-            XCTAssertEqual($0.localizedDescription, "slow down")
-        }
     }
 
     /// The whole background pass, with stand-ins for the model and the network.

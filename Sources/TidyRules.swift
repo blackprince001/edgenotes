@@ -69,7 +69,6 @@ enum Tidy {
 
     enum BlockKind: String {
         case link = "[added by EdgeNotes]"
-        case summary = "[summary by Claude]"
     }
 
     static let blockEnd = "[end of added text]"
@@ -93,7 +92,7 @@ enum Tidy {
 
     /// Text from outside can't be allowed to open or close a block.
     static func defuse(_ line: String) -> String {
-        [BlockKind.link.rawValue, BlockKind.summary.rawValue, blockEnd].reduce(line) {
+        [BlockKind.link.rawValue, blockEnd].reduce(line) {
             $0.replacingOccurrences(of: $1, with: "(" + $1.dropFirst().dropLast() + ")")
         }
     }

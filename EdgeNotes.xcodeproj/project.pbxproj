@@ -33,7 +33,6 @@
 		BEA5A6AF024139C4491B04B3 /* NotesFolder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BA6457F5C11CBA47F1B2A22 /* NotesFolder.swift */; };
 		C0D84E310F6E79A0F0F0BDE8 /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BF7B99D74556255CD106CB4 /* Search.swift */; };
 		C22A1FDB9A9139D7F3786C17 /* Capture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6639DEFA7E62CF53644524BF /* Capture.swift */; };
-		CA9E62DDE7D9C0BC4F7CA754 /* Claude.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08901C42D1327997BF36786A /* Claude.swift */; };
 		CC5EC962DBF6BD9BEDF7BD71 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BC891D5A9F1D0592AB62297 /* ShareViewController.swift */; };
 		DABA24B855E723E6FE131AC0 /* MCP.swift in Sources */ = {isa = PBXBuildFile; fileRef = D43D8479348EE2ED811046CE /* MCP.swift */; };
 		DC7AD46169A11B850A3C46A2 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D83F245054B6D2EDE01225A /* Model.swift */; };
@@ -68,7 +67,6 @@
 
 /* Begin PBXFileReference section */
 		04D0495B2979CA5D173367E2 /* Voice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Voice.swift; sourceTree = "<group>"; };
-		08901C42D1327997BF36786A /* Claude.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Claude.swift; sourceTree = "<group>"; };
 		125A18D9CF43F54DECC61A89 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		146A7A231AED015B395489D0 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		15A5B449CE75CF7B542C9486 /* Tidy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tidy.swift; sourceTree = "<group>"; };
@@ -128,7 +126,6 @@
 				376AAC1E6AA1E9616ECCA389 /* AppDelegate.swift */,
 				675A75F75B989F7EB45C1FEF /* Attachments.swift */,
 				6639DEFA7E62CF53644524BF /* Capture.swift */,
-				08901C42D1327997BF36786A /* Claude.swift */,
 				65AC4E8AFB78FA52EF0801F5 /* CLI.swift */,
 				9608F81B6887F7AC58B8AF3A /* Handoff.swift */,
 				389B41769D918A818CBD9AA9 /* HotKeys.swift */,
@@ -285,7 +282,6 @@
 				E2EF690CECA7DC69DB7381DB /* Attachments.swift in Sources */,
 				42B0B606F4D373B8C9FBF652 /* CLI.swift in Sources */,
 				C22A1FDB9A9139D7F3786C17 /* Capture.swift in Sources */,
-				CA9E62DDE7D9C0BC4F7CA754 /* Claude.swift in Sources */,
 				AACD22B92758F4FF73040876 /* Handoff.swift in Sources */,
 				18273090ACC8F9ABC9AD7DD1 /* HotKeys.swift in Sources */,
 				950F0425E262999920077FDF /* Inbox.swift in Sources */,
