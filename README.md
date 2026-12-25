@@ -76,6 +76,22 @@ The buttons at the bottom of a note hide after two seconds so the writing can us
 
 Notes save as you type. Empty notes are dropped when you close them.
 
+### Voice notes
+
+Hold ⌃⌥⌘V and talk, then let go. The recording becomes a note with the audio attached, and the words are written out on your Mac. Audio is never sent anywhere to be transcribed. On macOS 26 and later the Mac may first download Apple's speech model for your language.
+
+A small bar at the bottom of the screen shows the time while you record. Taps under half a second are ignored, and a recording stops and saves itself at 10 minutes. The first press asks for the microphone and speech recognition; press again once you've answered. If the words can't be written out, you still get the recording.
+
+### Share to EdgeNotes
+
+Choose **Share → EdgeNotes** in Safari, Preview, Finder and other apps to make a note from a link, some text, pictures or files up to 50 MB. If you don't see it, turn it on in **System Settings → General → Login Items & Extensions → Sharing**.
+
+Other apps and scripts can add a note with `edgenotes://add?title=…&text=…&url=…`. The link can only add.
+
+### From your iPhone
+
+Save a text file, photo or recording into `Inbox` inside the notes folder and it becomes a note. [Make the iPhone Shortcut](docs/iphone-shortcut.md).
+
 ## Where notes live
 
 Each note is its own Markdown file in a folder. By default that folder is `EdgeNotes` in iCloud Drive:
@@ -130,6 +146,9 @@ Only one copy of EdgeNotes runs at a time, so two copies can't overwrite each ot
 | `Sources/Windows.swift` | The deck's hover tracking and the spring that moves the note window |
 | `Sources/AppDelegate.swift` | Windows, opening and closing notes, menus |
 | `Sources/HotKeys.swift` | The global shortcuts |
+| `Sources/Voice.swift` | Voice notes: recording and transcription |
+| `Sources/Inbox.swift` | Files dropped in `Inbox` become notes |
+| `ShareExtension/`, `Sources/Handoff.swift`, `Sources/ShareURL.swift` | Share → EdgeNotes and `edgenotes://` links |
 | `project.yml`, `Config/Info.plist` | The Xcode project definition, for signed releases |
 | `scripts/release-signed.sh` | Signed, notarised DMG from the terminal |
 | `scripts/make-icon.swift` | Draws the app icon. Rebuild `Resources/AppIcon.icns` with the steps at the top of the file |
