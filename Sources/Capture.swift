@@ -206,14 +206,16 @@ enum Capture {
 
     // MARK: Pictures in a note
 
+    private static let imageLink = try! NSRegularExpression(pattern: #"!\[(?:\\.|[^\]\\])*\]\(([^()\s]+)\)"#)
+
     /// The pictures a note links to in its own attachments folder. Notes can come from anywhere,
     /// so a path that leads elsewhere is ignored.
     static func images(in note: Note, folder: URL) -> [URL] {
         let text = note.items?.map(\.text).joined(separator: "\n") ?? note.body
-        let link = try! NSRegularExpression(pattern: #"!\[(?:\\.|[^\]\\])*\]\(([^()\s]+)\)"#)
+        guard text.contains("![") else { return [] } // runs on every keystroke
         let home = Attachments.directory(for: note.id, in: folder).resolvingSymlinksInPath().path + "/"
         var seen = Set<URL>()
-        return link.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+        return imageLink.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
             guard let range = Range(match.range(at: 1), in: text),
                   let path = String(text[range]).removingPercentEncoding,
                   !path.hasPrefix("/"), !path.split(separator: "/").contains("..") else { return nil }
