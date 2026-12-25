@@ -4,6 +4,14 @@ Sticky notes that sit on the edge of your Mac screen. The notes stand in a deck 
 
 Inspired by [Hold My Notes](https://holdmynotes.app/).
 
+## Install
+
+You need macOS 14 or later, on Apple silicon or Intel.
+
+1. Download the DMG from the [latest release](https://github.com/blackprince001/edgenotes/releases/latest).
+2. Open it and drag EdgeNotes to Applications.
+3. Open EdgeNotes. macOS asks once whether to open an app from the internet; click **Open**. The deck appears at the edge of the screen, and there's an icon in the menu bar but none in the Dock.
+
 ## Build
 
 You need macOS 14 or later and the Xcode command line tools.
@@ -30,11 +38,19 @@ An unsigned DMG can still be built by hand from the Actions tab (the Release wor
 3. **Product → Archive**, then in the Organizer: **Distribute App → Direct Distribution**.
 4. When Apple has notarised it, export the app and run `./make-dmg.sh` on it, or attach the app to the release.
 
-This needs a paid Apple Developer Program membership. `scripts/release-signed.sh` does the same from the terminal.
+This needs a paid Apple Developer Program membership.
+
+### Signed builds from the terminal
+
+```sh
+VERSION=0.2.1 scripts/release-signed.sh
+```
+
+This builds, signs and notarises the app and its DMG. If the GitHub release for that version exists, it uploads the DMG there. The one-time setup is at the top of the script.
 
 ### Unsigned builds
 
-The app is not signed with an Apple Developer ID, so on another Mac macOS says it "could not verify" EdgeNotes and offers to move it to the Bin. Choose **Done**, not **Move to Bin**. Then either:
+A DMG from the Release workflow or a plain `./build.sh` has no Developer ID signature, so on another Mac macOS says it "could not verify" EdgeNotes and offers to move it to the Bin. Choose **Done**, not **Move to Bin**. Then either:
 
 - open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the EdgeNotes message, or
 - run this once in Terminal after copying the app to Applications:
