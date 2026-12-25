@@ -51,7 +51,10 @@ xcrun stapler staple "$DMG"
 spctl --assess --type open --context context:primary-signature -v "$DMG"
 
 if gh release view "v$VERSION" >/dev/null 2>&1; then
-    gh release upload "v$VERSION" "$DMG" --clobber
+    # The second copy keeps one name for every version, for the website's download button.
+    STABLE="$(mktemp -d)/EdgeNotes.dmg"
+    cp "$DMG" "$STABLE"
+    gh release upload "v$VERSION" "$DMG" "$STABLE" --clobber
     echo "Replaced $DMG on release v$VERSION"
 else
     echo "No release v$VERSION on GitHub yet; $DMG is ready here."

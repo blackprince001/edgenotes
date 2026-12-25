@@ -2,6 +2,8 @@
 
 Sticky notes that sit on the edge of your Mac screen. The notes stand in a deck of coloured cards. Click a card and the note slides out. Click anywhere else and it slides back.
 
+See it working at [blackprince001.github.io/edgenotes](https://blackprince001.github.io/edgenotes/).
+
 Inspired by [Hold My Notes](https://holdmynotes.app/).
 
 ## Install
@@ -206,6 +208,7 @@ Only one copy of EdgeNotes runs at a time, so two copies can't overwrite each ot
 
 | File | What's in it |
 |---|---|
+| `site/` | The website. Plain files; preview with `python3 -m http.server -d site` |
 | `Sources/Model.swift` | The note model, colours and font |
 | `Sources/NoteFile.swift` | Reading and writing one note as Markdown |
 | `Sources/Store.swift` | The notes in memory, kept in step with the notes folder |
