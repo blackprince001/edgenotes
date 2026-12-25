@@ -29,11 +29,12 @@ struct RelatedNotes: ViewModifier {
     let store: Store
     let id: UUID
     let toolbarShown: Bool
+    let hasRoom: Bool
 
     func body(content: Content) -> some View {
         VStack(spacing: 0) {
             content
-            RelatedBar(store: store, id: id, toolbarShown: toolbarShown)
+            RelatedBar(store: store, id: id, toolbarShown: toolbarShown, hasRoom: hasRoom)
         }
     }
 }
@@ -45,6 +46,7 @@ private struct RelatedBar: View {
     /// The note's buttons sit below this bar. It holds its place when they tuck away,
     /// so it never moves out from under the pointer.
     let toolbarShown: Bool
+    let hasRoom: Bool
 
     @ObservedObject private var indexer = SearchIndexer.shared
     @AppStorage("showRelated", store: prefs) private var show = true
@@ -54,7 +56,7 @@ private struct RelatedBar: View {
         VStack(spacing: 0) {
             Color.clear.frame(height: 0) // keeps the task below alive while there is nothing to show
             let notes = related.compactMap { store.note($0) }
-            if show, !notes.isEmpty {
+            if show, hasRoom, !notes.isEmpty {
                 HStack(spacing: 6) {
                     ForEach(notes) { chip($0) }
                     Spacer(minLength: 0)

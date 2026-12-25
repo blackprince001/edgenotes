@@ -122,7 +122,7 @@ Press ⌥⌘L, or choose **All Notes** in the menu bar icon, to see every note: 
 
 Search finds notes with the words you typed first, then notes that mean something similar, so "tooth appointment" finds "call the dentist". It runs on your Mac with the word and sentence models that come with macOS. The meaning part is rough: it works best with a few concrete words, it sometimes misses or offers something odd, and it only understands English. Other languages are searched by their words.
 
-An open note shows up to three related notes along its bottom edge. Click one to open it. Close the strip with its ✕, and turn it back on in All Notes.
+An open note shows up to three related notes along its bottom edge. Click one to open it. Close the strip with its ✕, and turn it back on in All Notes. On a short note, this strip, the pictures and the tags are hidden to leave room to write.
 
 To search quickly, EdgeNotes keeps an index in `~/Library/Caches/work.pkab.edgenotes`. It's never synced, and it rebuilds itself if you delete it.
 

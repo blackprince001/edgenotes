@@ -507,12 +507,13 @@ extension View {
 struct AttachmentStrip: ViewModifier {
     @ObservedObject var store: Store
     let id: UUID
+    let hasRoom: Bool
 
     func body(content: Content) -> some View {
         let images = store.note(id).map { Capture.images(in: $0, folder: store.folder) } ?? []
         VStack(alignment: .leading, spacing: 0) {
             content
-            if !images.isEmpty {
+            if hasRoom, !images.isEmpty {
                 ScrollView(.horizontal) {
                     HStack(spacing: 10) {
                         ForEach(images, id: \.self) { Thumbnail(url: $0) }

@@ -381,7 +381,8 @@ struct NoteView: View {
                         .padding(.top, 28) // leaves the top strip free for dragging
                         .onSubmit { focusBody(note) }
 
-                    NoteExtras(store: store, id: id)
+                    // On a short note the extra rows give way, so there is always room to write.
+                    if geo.size.height >= 220 { NoteExtras(store: store, id: id) }
 
                     Group {
                         if note.isChecklist {
@@ -395,9 +396,9 @@ struct NoteView: View {
                                 .padding(.horizontal, 11)
                         }
                     }
-                    .modifier(AttachmentStrip(store: store, id: id))
+                    .modifier(AttachmentStrip(store: store, id: id, hasRoom: geo.size.height >= 260))
                     .padding(.top, 8)
-                    .modifier(RelatedNotes(store: store, id: id, toolbarShown: toolbarShown))
+                    .modifier(RelatedNotes(store: store, id: id, toolbarShown: toolbarShown, hasRoom: geo.size.height >= 320))
                     // With the buttons tucked away, the writing runs to the bottom.
                     .padding(.bottom, toolbarShown ? toolbarHeight : 8)
                 }
