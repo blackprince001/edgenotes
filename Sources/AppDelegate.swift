@@ -684,53 +684,58 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        menu.addItem(withTitle: "New Note  ⌥⌘N", action: #selector(newNote), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "New Checklist", action: #selector(newChecklist), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "Quick Capture  ⇧⌥Space", action: #selector(showCapture), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "All Notes  ⌥⌘L", action: #selector(showAllNotes), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "Reopen Last Note  ⌥⌘O", action: #selector(reopenLast), keyEquivalent: "").target = self
-        menu.addItem(.separator())
-        for note in store.active { menu.addItem(item(for: note)) }
+        add("New Note", #selector(newNote), "n", [.option, .command], to: menu)
+        add("New Checklist", #selector(newChecklist), to: menu)
+        add("Quick Capture", #selector(showCapture), " ", [.shift, .option], to: menu)
+
+        // Headings set the groups apart, not lines.
+        if !store.active.isEmpty {
+            menu.addItem(.sectionHeader(title: "On the Deck"))
+            for note in store.active { menu.addItem(item(for: note)) }
+        }
+
+        menu.addItem(.sectionHeader(title: "Find a Note"))
+        add("All Notes", #selector(showAllNotes), "l", [.option, .command], to: menu)
+        add("Reopen Last Note", #selector(reopenLast), "o", [.option, .command], to: menu)
         if !store.archived.isEmpty {
-            let sub = NSMenu()
-            for note in store.archived { sub.addItem(item(for: note)) }
-            let parent = NSMenuItem(title: "Archived", action: nil, keyEquivalent: "")
-            parent.submenu = sub
-            menu.addItem(.separator())
-            menu.addItem(parent)
+            let archived = submenu("Archived", in: menu)
+            for note in store.archived { archived.addItem(item(for: note)) }
         }
-        menu.addItem(.separator())
-        let left = menu.addItem(withTitle: "Deck on Left Edge", action: #selector(moveDeckLeft), keyEquivalent: "")
-        left.target = self
-        left.state = store.edge == .left ? .on : .off
-        let right = menu.addItem(withTitle: "Deck on Right Edge", action: #selector(moveDeckRight), keyEquivalent: "")
-        right.target = self
-        right.state = store.edge == .right ? .on : .off
-        menu.addItem(.separator())
-        menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: ",").target = self
-        let folderItem = NSMenuItem(title: "Notes Folder", action: nil, keyEquivalent: "")
-        let folderMenu = NSMenu()
-        let path = folderMenu.addItem(withTitle: store.folder.path.replacingOccurrences(
-            of: FileManager.default.homeDirectoryForCurrentUser.path, with: "~"), action: nil, keyEquivalent: "")
-        path.isEnabled = false
-        folderMenu.addItem(withTitle: "Show in Finder", action: #selector(showFolder), keyEquivalent: "").target = self
-        folderMenu.addItem(withTitle: "Choose Folder…", action: #selector(chooseFolder), keyEquivalent: "").target = self
+
+        menu.addItem(.sectionHeader(title: "EdgeNotes"))
+        let deck = submenu("Deck", in: menu)
+        add(deckHidden ? "Show Deck" : "Hide Deck", #selector(toggleHidden), "h", [.control, .option, .command], to: deck)
+        add("Keep Open", #selector(toggleKeepOpen), to: deck).state = keepOpen ? .on : .off
+        add("Hide in Full Screen", #selector(toggleHideInFullScreen), to: deck).state = hideInFullScreen ? .on : .off
+        deck.addItem(.sectionHeader(title: "Side of the Screen"))
+        add("Left", #selector(moveDeckLeft), to: deck).state = store.edge == .left ? .on : .off
+        add("Right", #selector(moveDeckRight), to: deck).state = store.edge == .right ? .on : .off
+
+        let folder = submenu("Notes Folder", in: menu)
+        folder.addItem(.sectionHeader(title: store.folder.path.replacingOccurrences(
+            of: FileManager.default.homeDirectoryForCurrentUser.path, with: "~")))
+        add("Show in Finder", #selector(showFolder), to: folder)
+        add("Choose Folder…", #selector(chooseFolder), to: folder)
         if let iCloud = NotesFolder.iCloud, iCloud.standardizedFileURL != store.folder.standardizedFileURL {
-            folderMenu.addItem(withTitle: "Use iCloud Drive", action: #selector(useICloud), keyEquivalent: "").target = self
+            add("Use iCloud Drive", #selector(useICloud), to: folder)
         }
-        folderItem.submenu = folderMenu
-        menu.addItem(folderItem)
-        let hide = menu.addItem(withTitle: "Hide Deck  ⌃⌥⌘H", action: #selector(toggleHidden), keyEquivalent: "")
-        hide.target = self
-        hide.state = deckHidden ? .on : .off
-        let fullScreen = menu.addItem(withTitle: "Hide in Full Screen", action: #selector(toggleHideInFullScreen),
-                                      keyEquivalent: "")
-        fullScreen.target = self
-        fullScreen.state = hideInFullScreen ? .on : .off
-        let keep = menu.addItem(withTitle: "Keep Deck Open", action: #selector(toggleKeepOpen), keyEquivalent: "")
-        keep.target = self
-        keep.state = keepOpen ? .on : .off
+        add("Settings…", #selector(showSettings), ",", .command, to: menu)
         menu.addItem(withTitle: "Quit EdgeNotes", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    }
+
+    @discardableResult
+    private func add(_ title: String, _ action: Selector, _ key: String = "",
+                     _ modifiers: NSEvent.ModifierFlags = [], to menu: NSMenu) -> NSMenuItem {
+        let item = menu.addItem(withTitle: title, action: action, keyEquivalent: key)
+        item.keyEquivalentModifierMask = modifiers
+        item.target = self
+        return item
+    }
+
+    private func submenu(_ title: String, in menu: NSMenu) -> NSMenu {
+        let sub = NSMenu(title: title)
+        menu.addItem(withTitle: title, action: nil, keyEquivalent: "").submenu = sub
+        return sub
     }
 
     @objc private func showFolder() { NSWorkspace.shared.activateFileViewerSelecting([store.folder]) }
@@ -754,9 +759,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func item(for note: Note) -> NSMenuItem {
-        let title = note.progress.map { "\(note.menuLabel)  \($0)" } ?? note.menuLabel
-        let item = NSMenuItem(title: title, action: #selector(menuOpen(_:)), keyEquivalent: "")
-        if note.isChecklist { item.image = NSImage(systemSymbolName: "checklist", accessibilityDescription: "Checklist") }
+        let item = NSMenuItem(title: note.menuLabel, action: #selector(menuOpen(_:)), keyEquivalent: "")
+        // The note's own colour, so it is easy to match to its card.
+        item.image = NSImage(size: NSSize(width: 12, height: 12), flipped: false) { rect in
+            NSColor(noteColor(note.color)).setFill()
+            NSBezierPath(roundedRect: rect, xRadius: 3.5, yRadius: 3.5).fill()
+            return true
+        }
+        if let progress = note.progress { item.badge = NSMenuItemBadge(string: progress) }
         item.target = self
         item.representedObject = note.id
         return item

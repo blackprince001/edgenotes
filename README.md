@@ -63,7 +63,7 @@ A DMG from the Release workflow or a plain `./build.sh` has no Developer ID sign
 
 - Click a card to open its note. Press ⌘↩ or Esc, click ✓, click the card again, or click outside the note to put it back.
 - Click `+` under the deck, or press ⌥⌘N anywhere, for a new note.
-- Drag `+` to move the deck. Drop it on the left or right half of the screen and it snaps to that edge, at the height you let go. The menu bar icon can also switch sides.
+- Drag `+` to move the deck. Drop it on the left or right half of the screen and it snaps to that edge, at the height you let go. **Deck** in the menu bar icon can also switch sides.
 - Notes can sit on both edges. Drag a card to the other half of the screen, right-click it and choose **Move to Left Side** or **Move to Right Side**, or use the arrow button at the bottom of an open note. Each side holds up to eight cards. The `+` stays with the main deck, and when that moves across, the other cards swap over.
 - ⌥⌘O reopens the last note.
 - For a checklist, right-click `+` and choose **New Checklist**, or use **New Checklist** in the menu bar icon. Click a box to tick an item. Return adds the next item, Delete on an empty item removes it, and ↑/↓ move between items.
@@ -71,7 +71,7 @@ A DMG from the Release workflow or a plain `./build.sh` has no Developer ID sign
 - The swatch at the bottom of a note opens a palette of 12 colours.
 - The size button at the bottom of a note makes its text bigger or smaller. Your last choice becomes the default for new notes.
 - The archive button takes a note off the deck. Archived notes are under **Archived** in the menu bar icon, and opening one puts it back.
-- **Keep Deck Open** in the menu bar icon switches between the full deck and a small pill that fans out on hover.
+- **Deck → Keep Open** in the menu bar icon switches between the full deck and a small pill that fans out on hover.
 
 The buttons at the bottom of a note hide after two seconds so the writing can use the space. Rest the pointer along the bottom edge to bring them back.
 
