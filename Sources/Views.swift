@@ -211,6 +211,7 @@ struct DeckView: View {
             .opacity(shown ? 0 : 1)
             .animation(.easeOut(duration: 0.15), value: shown)
         }
+        .captureDrop(into: store)
     }
 }
 
@@ -298,6 +299,7 @@ struct NoteView: View {
                                 .padding(.horizontal, 11)
                         }
                     }
+                    .modifier(AttachmentStrip(store: store, id: id))
                     .padding(.top, 8)
                     // With the buttons tucked away, the writing runs to the bottom.
                     .padding(.bottom, toolbarShown ? toolbarHeight : 8)
