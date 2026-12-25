@@ -39,7 +39,7 @@ enum Claude {
         init(_ message: String) { errorDescription = message }
     }
 
-    static let model = "claude-opus-5-6"
+    static let model = "claude-sonnet-5-6"
 
     /// `paper` is an arXiv PDF for Claude to read in place of the note.
     static func request(note: String, paper: URL?, key: String) throws -> URLRequest {
