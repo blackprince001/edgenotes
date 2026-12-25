@@ -64,6 +64,7 @@ A DMG from the Release workflow or a plain `./build.sh` has no Developer ID sign
 - Click a card to open its note. Press ⌘↩ or Esc, click ✓, click the card again, or click outside the note to put it back.
 - Click `+` under the deck, or press ⌥⌘N anywhere, for a new note.
 - Drag `+` to move the deck. Drop it on the left or right half of the screen and it snaps to that edge, at the height you let go. The menu bar icon can also switch sides.
+- Notes can sit on both edges. Drag a card to the other half of the screen, right-click it and choose **Move to Left Side** or **Move to Right Side**, or use the arrow button at the bottom of an open note. Each side holds up to eight cards. The `+` stays with the main deck, and when that moves across, the other cards swap over.
 - ⌥⌘O reopens the last note.
 - For a checklist, right-click `+` and choose **New Checklist**, or use **New Checklist** in the menu bar icon. Click a box to tick an item. Return adds the next item, Delete on an empty item removes it, and ↑/↓ move between items.
 - The checklist button at the bottom of a note turns a note into a checklist (one item per line) and back. On a checklist it can also uncheck everything or remove the ticked items.

@@ -8,10 +8,7 @@ import SwiftUI
 /// Changes made on another device show up here when iCloud downloads them.
 final class Store: ObservableObject {
     @Published var notes: [Note] = []
-    @Published var expanded = false
     @Published var openID: UUID?
-    /// Card under the pointer; it lifts out a little.
-    @Published var hoveredID: UUID?
     /// Card whose note is out of the deck; the note window stands in for it.
     @Published var hiddenCardID: UUID?
     /// Which edge the deck is on, and how far down it hangs (a fraction of the screen height).
@@ -21,8 +18,6 @@ final class Store: ObservableObject {
     @Published var deckTop = prefs.object(forKey: "deckTop") as? Double ?? 0.14 {
         didSet { prefs.set(deckTop, forKey: "deckTop") }
     }
-    /// True while the deck is being dragged to a new place.
-    @Published var dragging = false
 
     @Published private(set) var folder: URL
 
