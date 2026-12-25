@@ -116,6 +116,16 @@ Other apps and scripts can add a note with `edgenotes://add?title=…&text=…&u
 
 Save a text file, photo or recording into `Inbox` inside the notes folder and it becomes a note. [Make the iPhone Shortcut](docs/iphone-shortcut.md).
 
+### All Notes and search
+
+Press ⌥⌘L, or choose **All Notes** in the menu bar icon, to see every note: on the deck or archived. Type to search. ↑ and ↓ move through the results, Return or a double-click opens the note from the deck, and Esc clears the search. Opening an archived note puts it back on the deck. You can also edit, archive and delete notes here, and click a tag to see only the notes that have it.
+
+Search finds notes with the words you typed first, then notes that mean something similar, so "tooth appointment" finds "call the dentist". It runs on your Mac with the word and sentence models that come with macOS. The meaning part is rough: it works best with a few concrete words, it sometimes misses or offers something odd, and it only understands English. Other languages are searched by their words.
+
+An open note shows up to three related notes along its bottom edge. Click one to open it. Close the strip with its ✕, and turn it back on in All Notes.
+
+To search quickly, EdgeNotes keeps an index in `~/Library/Caches/work.pkab.edgenotes`. It's never synced, and it rebuilds itself if you delete it.
+
 ## The `note` command
 
 The app is also a command. Link it once:
@@ -199,6 +209,10 @@ Only one copy of EdgeNotes runs at a time, so two copies can't overwrite each ot
 | `Sources/Model.swift` | The note model, colours and font |
 | `Sources/NoteFile.swift` | Reading and writing one note as Markdown |
 | `Sources/Store.swift` | The notes in memory, kept in step with the notes folder |
+| `Sources/AllNotes.swift` | The All Notes window |
+| `Sources/Search.swift`, `SearchEngine.swift` | Ranking by words and meaning, and related notes |
+| `Sources/VectorIndex.swift`, `Embedder.swift` | The search index and Apple's embeddings |
+| `Sources/Related.swift` | Indexing in the background and the related strip |
 | `Sources/Views.swift` | The deck, the cards and the note, in SwiftUI |
 | `Sources/Tidy.swift`, `Sources/TidyRules.swift` | Tidying quiet notes: marks, undo, to-dos and cleaning model output |
 | `Sources/Suggester.swift` | The on-device model and its fallback |

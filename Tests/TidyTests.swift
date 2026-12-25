@@ -61,15 +61,19 @@ final class TidyTests: XCTestCase {
     func testAVoiceNoteWaitsForItsWords() async throws {
         try XCTSkipUnless(NotesFolder.isSandbox, "set EDGENOTES_FOLDER to run")
         let store = Store()
-        let note = Note(body: VoiceNote.body(link: "[Recording](attachments/1/voice.m4a)"))
+        var note = Note(body: VoiceNote.body(link: "[Recording](attachments/1/voice.m4a)"))
         let suite = "tidy-voice-\(UUID())", defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite); store.delete(note.id) }
         let tidier = Tidier(store: store, defaults: defaults, quiet: 0.1,
                             suggest: { _ in Suggestion(title: "Wrong", tags: []) }, lookUp: { _ in nil })
         tidier.start()
+        note.updated = Date() // notes from before the first run are left alone anyway
         store.insert(note)
         try await Task.sleep(for: .seconds(0.6))
         XCTAssertEqual(store.note(note.id)?.title, "")
+        store.update(note.id) { VoiceNote.apply("we should try more warmup steps", to: &$0) }
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertEqual(store.note(note.id)?.title, "Wrong")
     }
 
     func testTodos() {
@@ -94,6 +98,26 @@ final class TidyTests: XCTestCase {
         XCTAssertLessThanOrEqual(Tidy.cleanTitle(String(repeating: "word ", count: 30))!.count, 60)
         XCTAssertEqual(Tidy.cleanTags(["#Oat Milk", "a,b", "oat-milk", "", "x\ny", "five", "six"]),
                        ["oat-milk", "a-b", "x-y", "five"])
+    }
+
+    @MainActor
+    func testANoteBeingEditedInAllNotesIsLeftAlone() async throws {
+        try XCTSkipUnless(NotesFolder.isSandbox, "set EDGENOTES_FOLDER to run")
+        let store = Store()
+        let suite = "tidy-browsing-\(UUID())", defaults = UserDefaults(suiteName: suite)!
+        var note = Note(body: "half a thought about seeds and warmup")
+        defer { defaults.removePersistentDomain(forName: suite); store.delete(note.id) }
+        let tidier = Tidier(store: store, defaults: defaults, quiet: 0.1,
+                            suggest: { _ in Suggestion(title: "Seeds", tags: []) }, lookUp: { _ in nil })
+        tidier.start()
+        store.browsingID = note.id
+        note.updated = Date()
+        store.insert(note)
+        try await Task.sleep(for: .seconds(0.5))
+        XCTAssertEqual(store.note(note.id)?.title, "")
+        store.browsingID = nil
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertEqual(store.note(note.id)?.title, "Seeds")
     }
 
     /// The whole background pass, with stand-ins for the model and the network.

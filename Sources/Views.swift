@@ -397,6 +397,7 @@ struct NoteView: View {
                     }
                     .modifier(AttachmentStrip(store: store, id: id))
                     .padding(.top, 8)
+                    .modifier(RelatedNotes(store: store, id: id, toolbarShown: toolbarShown))
                     // With the buttons tucked away, the writing runs to the bottom.
                     .padding(.bottom, toolbarShown ? toolbarHeight : 8)
                 }
@@ -487,7 +488,7 @@ struct NoteView: View {
 
 /// A checklist's items, each with a tick box. Return adds an item, Delete on an empty one removes it,
 /// and the arrow keys move between items.
-private struct ChecklistEditor: View {
+struct ChecklistEditor: View {
     @ObservedObject var store: Store
     let id: UUID
     var focused: FocusState<UUID?>.Binding

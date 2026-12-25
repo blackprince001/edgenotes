@@ -36,6 +36,7 @@ final class Tidier {
         if defaults.object(forKey: "tidySince") == nil { defaults.set(Date(), forKey: "tidySince") }
         store.$notes.sink { [weak self] _ in self?.schedule() }.store(in: &subs)
         store.$openID.sink { [weak self] _ in self?.schedule() }.store(in: &subs)
+        store.$browsingID.sink { [weak self] _ in self?.schedule() }.store(in: &subs)
     }
 
     private func schedule(after delay: TimeInterval? = nil) {
@@ -51,7 +52,7 @@ final class Tidier {
         let since = defaults.object(forKey: "tidySince") as? Date ?? Date()
         let seen = seen
         let waiting = store.notes.filter {
-            !$0.archived && !$0.isEmpty && !$0.body.contains(VoiceNote.pending) && $0.updated > since && $0.id != store.openID
+            !$0.archived && !$0.isEmpty && !$0.body.contains(VoiceNote.pending) && $0.updated > since && $0.id != store.openID && $0.id != store.browsingID
                 && seen[$0.id.uuidString] != Tidy.contentHash($0)
         }
         guard let note = waiting.first(where: { Date().timeIntervalSince($0.updated) >= quiet }) else {
@@ -86,7 +87,7 @@ final class Tidier {
         }
 
         // The user may have come back while we waited. Then their note is theirs; try again later.
-        guard let current = store.note(note.id), store.openID != note.id, current.updated == note.updated else { return }
+        guard let current = store.note(note.id), store.openID != note.id, store.browsingID != note.id, current.updated == note.updated else { return }
         var tidied = current
         for (link, details) in found { Tidy.addDetails(details, for: link, to: &tidied) }
         Tidy.apply(title: wantsTitle ? suggestion?.title.flatMap(Tidy.cleanTitle) : nil,

@@ -9,6 +9,8 @@ import SwiftUI
 final class Store: ObservableObject {
     @Published var notes: [Note] = []
     @Published var openID: UUID?
+    /// The note showing in the All Notes window, where it can be edited too.
+    @Published var browsingID: UUID?
     /// Card whose note is out of the deck; the note window stands in for it.
     @Published var hiddenCardID: UUID?
     /// Which edge the deck is on, and how far down it hangs (a fraction of the screen height).
@@ -139,7 +141,7 @@ final class Store: ObservableObject {
                 if !dirty.contains(note.id), disk.updated > note.updated { note = disk }
                 onDisk.insert(note.id)
                 merged.append(note)
-            } else if onDisk.contains(note.id), !dirty.contains(note.id), note.id != openID {
+            } else if onDisk.contains(note.id), !dirty.contains(note.id), note.id != openID, note.id != browsingID {
                 onDisk.remove(note.id) // deleted on another device
             } else {
                 merged.append(note) // not written yet

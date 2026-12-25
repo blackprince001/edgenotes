@@ -159,8 +159,8 @@ struct MCPServer {
         return [
             tool("add_note", "Save a new sticky note to the user's deck. Give a title, a body or both.",
                  ["title": title, "body": ["type": "string", "description": "Plain text or Markdown."], "color": color]),
-            tool("search_notes", "Find notes containing every word of the query in the title, body, checklist or tags. "
-                 + "Newest first, up to \(maxResults), with a snippet each; call get_note for the full text.",
+            tool("search_notes", "Find notes by words or meaning. Notes containing every word come first, then ones close in meaning, "
+                 + "which may be off. Up to \(maxResults), with a snippet each; call get_note for the full text.",
                  ["query": ["type": "string"], "include_archived": archived], required: ["query"], readOnly: true),
             tool("get_note", "Read one note in full. A checklist comes back as '- [ ] item' lines.",
                  ["id": id], required: ["id"], readOnly: true),

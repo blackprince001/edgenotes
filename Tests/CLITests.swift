@@ -109,7 +109,7 @@ final class CLITests: XCTestCase {
         XCTAssertTrue(found.contains("Showing 20 of 21"))
         let one = try call("search_notes", ["query": "attention SINKS"]).text
         XCTAssertTrue(one.contains("sinks matter"))
-        XCTAssertLessThan(one.count, 600)
+        XCTAssertLessThan(one.components(separatedBy: "filler").count, 50, "a snippet, not the whole note")
 
         XCTAssertFalse(try call("archive_note", ["id": note.id.uuidString]).isError)
         XCTAssertTrue(try call("search_notes", ["query": "attention"]).text.contains("\"total\":0"))
