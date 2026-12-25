@@ -1,0 +1,129 @@
+import XCTest
+@testable import EdgeNotes
+
+final class TidyTests: XCTestCase {
+    func testSuggestionsFillOnlyWhatIsEmptyAndUndoStaysUndone() {
+        var note = Note(title: "Mine", body: "text")
+        Tidy.apply(title: "Theirs", tags: ["a", "b"], to: &note)
+        XCTAssertEqual(note.title, "Mine")
+        XCTAssertEqual(Tidy.suggestedTags(note), ["a", "b"])
+        note.tags.append("own")
+        Tidy.undoTags(&note)
+        XCTAssertEqual(note.tags, ["own"])
+        note.tags = []
+        Tidy.apply(title: nil, tags: ["a"], to: &note)
+        XCTAssertEqual(note.tags, [])
+    }
+
+    func testEditingTheTitleClearsTheMarkAndMarksSync() throws {
+        var note = Note(body: "text")
+        Tidy.apply(title: "Eval: seed 3", tags: ["eval"], to: &note)
+        var back = try XCTUnwrap(NoteFile.decode(NoteFile.encode(note)))
+        XCTAssertTrue(Tidy.titleWasSuggested(back))
+        XCTAssertEqual(Tidy.suggestedTags(back), ["eval"])
+        back.title = "Eval: seed 4"
+        XCTAssertFalse(Tidy.titleWasSuggested(back))
+        Tidy.undoTitle(&back)
+        XCTAssertEqual(back.title, "Eval: seed 4")
+    }
+
+    func testAddedBlocksGoUnderTheLinkAndCanBeUndone() {
+        let body = "see https://example.com/a\nand more"
+        var note = Note(body: body)
+        let link = Tidy.newLinks(note)[0]
+        Tidy.addDetails(LinkDetails(title: "T", lines: ["T", Tidy.blockEnd]), for: link, to: &note)
+        XCTAssertEqual(note.body, "see https://example.com/a\n[added by EdgeNotes]\nT\n(end of added text)\n[end of added text]\nand more")
+        XCTAssertEqual(Tidy.userText(note), body)
+        XCTAssertEqual(Tidy.contentHash(note), Tidy.contentHash(Note(body: body)))
+        XCTAssertTrue(Tidy.hasUndoable(.link, in: note))
+        Tidy.undoBlocks(.link, in: &note)
+        XCTAssertEqual(note.body, body)
+        XCTAssertTrue(Tidy.newLinks(note).isEmpty, "once per link, even after undo")
+    }
+
+    func testAnEditedBlockBelongsToTheUser() {
+        var note = Note(body: "x")
+        Tidy.insert(["summary"], kind: .summary, in: &note)
+        note.body = note.body.replacingOccurrences(of: "summary\n", with: "summary, and my thought\n")
+        XCTAssertFalse(Tidy.hasUndoable(.summary, in: note))
+        let edited = note.body
+        Tidy.undoBlocks(.summary, in: &note)
+        XCTAssertEqual(note.body, edited)
+    }
+
+    func testTodos() {
+        for line in ["need to rerun the eval with seed 3", "- TODO: fix", "todo", "- [ ] charger",
+                     "Remember to call mum", "I need to book flights", "don't forget the milk"] {
+            XCTAssertTrue(Tidy.isTodo(line), line)
+        }
+        for line in ["we should talk", "need to?", "- [x] done", "mustard and bread", "todos are a good idea",
+                     "the need to sleep", "[ ]", "apples"] {
+            XCTAssertFalse(Tidy.isTodo(line), line)
+        }
+        XCTAssertTrue(Tidy.hasOpenTodos(Note(items: [ChecklistItem(text: "a")])))
+        XCTAssertFalse(Tidy.hasOpenTodos(Note(items: [ChecklistItem(text: "a", done: true), ChecklistItem()])))
+        var summarised = Note(body: "hi")
+        Tidy.insert(["Need to read more."], kind: .summary, in: &summarised)
+        XCTAssertFalse(Tidy.hasOpenTodos(summarised))
+    }
+
+    func testModelOutputIsCleaned() {
+        XCTAssertEqual(Tidy.cleanTitle(" \"Grocery\nList.\" "), "Grocery List")
+        XCTAssertNil(Tidy.cleanTitle(" \n "))
+        XCTAssertLessThanOrEqual(Tidy.cleanTitle(String(repeating: "word ", count: 30))!.count, 60)
+        XCTAssertEqual(Tidy.cleanTags(["#Oat Milk", "a,b", "oat-milk", "", "x\ny", "five", "six"]),
+                       ["oat-milk", "a-b", "x-y", "five"])
+    }
+
+    func testClaudeRequestAndReplies() throws {
+        let request = try Claude.request(note: "hello", paper: nil, key: "k")
+        XCTAssertEqual(request.url?.host, "api.anthropic.com")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "x-api-key"), "k")
+        XCTAssertFalse(String(data: request.httpBody!, encoding: .utf8)!.contains("\"k\""))
+        let ok = #"{"stop_reason":"end_turn","content":[{"type":"thinking","thinking":""},{"type":"text","text":"One.\n\nTwo."}]}"#
+        XCTAssertEqual(try Claude.parse(Data(ok.utf8), status: 200), ["One.", "Two."])
+        XCTAssertThrowsError(try Claude.parse(Data(#"{"stop_reason":"refusal","content":[]}"#.utf8), status: 200))
+        XCTAssertThrowsError(try Claude.parse(Data(#"{"error":{"message":"slow down"}}"#.utf8), status: 429)) {
+            XCTAssertEqual($0.localizedDescription, "slow down")
+        }
+    }
+
+    /// The whole background pass, with stand-ins for the model and the network.
+    /// Needs a throwaway notes folder: EDGENOTES_FOLDER=$(mktemp -d) swift test
+    @MainActor
+    func testQuietNotesAreTidiedOnce() async throws {
+        try XCTSkipUnless(NotesFolder.isSandbox, "set EDGENOTES_FOLDER to run")
+        let suite = "tidy-test-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = Store()
+        let old = Note(body: "written before the first run", updated: Date().addingTimeInterval(-60))
+        store.insert(old)
+
+        var asked = 0
+        let tidier = Tidier(store: store, defaults: defaults, quiet: 0.1,
+                            suggest: { _ in asked += 1; return Suggestion(title: "Seed rerun.", tags: ["Eval"]) },
+                            lookUp: { _ in LinkDetails(title: "A page", lines: ["A page"]) })
+        tidier.start()
+        let note = Note(body: "need to rerun the eval with seed 3\nhttps://example.com/run")
+        let link = Note(body: "https://example.com/only")
+        store.insert(note)
+        store.insert(link)
+        try await Task.sleep(for: .seconds(1.5))
+
+        XCTAssertEqual(store.note(note.id)?.title, "Seed rerun")
+        XCTAssertEqual(store.note(note.id)?.tags, ["eval"])
+        XCTAssertTrue(store.note(note.id)!.body.contains("A page"))
+        XCTAssertEqual(store.note(link.id)?.title, "A page")
+        XCTAssertEqual(store.note(old.id)?.title, "")
+        XCTAssertEqual(asked, 1)
+
+        store.update(note.id) { Tidy.undoTitle(&$0) }
+        store.update(note.id) { $0.body += "\nmore words here" }
+        try await Task.sleep(for: .seconds(0.8))
+        XCTAssertEqual(store.note(note.id)?.title, "")
+        store.delete(note.id)
+        store.delete(link.id)
+        store.delete(old.id)
+    }
+}

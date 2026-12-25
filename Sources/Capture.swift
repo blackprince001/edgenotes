@@ -188,18 +188,6 @@ enum Capture {
                 }
                 store.insert(made)
                 done(true)
-                // A note that is only a link takes the page's title, unless it has one by then.
-                if let url = link(in: made.body) { title(made.id, from: url, in: store) }
-            }
-        }
-    }
-
-    private static func title(_ id: UUID, from url: URL, in store: Store) {
-        Task {
-            guard let title = await LinkLookup.title(for: url) else { return }
-            await MainActor.run {
-                guard store.note(id)?.title.isEmpty == true else { return }
-                store.update(id) { $0.title = title }
             }
         }
     }
