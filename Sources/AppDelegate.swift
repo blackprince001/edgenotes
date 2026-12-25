@@ -544,7 +544,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func item(for note: Note) -> NSMenuItem {
-        let title = note.progress.map { "\(note.label)  \($0)" } ?? note.label
+        let title = note.progress.map { "\(note.menuLabel)  \($0)" } ?? note.menuLabel
         let item = NSMenuItem(title: title, action: #selector(menuOpen(_:)), keyEquivalent: "")
         if note.isChecklist { item.image = NSImage(systemSymbolName: "checklist", accessibilityDescription: "Checklist") }
         item.target = self

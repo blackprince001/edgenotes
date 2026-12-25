@@ -39,6 +39,11 @@ struct Note: Codable, Identifiable, Equatable {
         return first.isEmpty ? "New note" : first
     }
 
+    /// The label cut to fit a menu, so an untitled note's first line can't stretch it.
+    var menuLabel: String {
+        label.count > 36 ? label.prefix(35).trimmingCharacters(in: .whitespaces) + "…" : label
+    }
+
     /// "2/5" for a checklist with two of five items ticked; nil for a plain note.
     var progress: String? {
         guard let items = items?.filter({ !$0.isBlank }), !items.isEmpty else { return nil }

@@ -35,4 +35,10 @@ final class NoteFileTests: XCTestCase {
         XCTAssertEqual(try Attachments.save(Data(), named: "../../a.png", for: id, in: folder), "attachments/\(id)/a.png")
         XCTAssertEqual(try Attachments.save(Data(), named: "a.png", for: id, in: folder), "attachments/\(id)/a-2.png")
     }
+
+    func testLongLabelsAreCutForTheMenu() {
+        XCTAssertEqual(Note(title: "Blogs").menuLabel, "Blogs")
+        let long = Note(body: "Writing a blog about how machines learn with the case of doing arithmetic").menuLabel
+        XCTAssertEqual(long, "Writing a blog about how machines l…")
+    }
 }
