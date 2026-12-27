@@ -236,3 +236,11 @@ Only one copy of EdgeNotes runs at a time, so two copies can't overwrite each ot
 There are no dependencies.
 
 Notes are written in [Excalifont](https://plus.excalidraw.com/excalifont) by Excalidraw, bundled in `Resources/` under the SIL Open Font License 1.1. The license text is in `Resources/Excalifont-OFL.txt`.
+
+## Licence
+
+You may use and change this, at work too. You may not offer other people a product that competes with it, even a free one. [LICENSE](LICENSE) has the full terms (PolyForm Perimeter 1.0.1).
+
+If you pass on a copy, changed or not, keep the licence and its Required Notice line. If you're using it, or want to do something the licence doesn't allow, [open an issue](https://github.com/blackprince001/edgenotes/issues). I'd like to know.
+
+Excalifont is Excalidraw's and keeps its own licence, as above.
